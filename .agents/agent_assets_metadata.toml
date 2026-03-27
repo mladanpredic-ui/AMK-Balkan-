@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "sqCR9IjJpe1EzGMD5oYvf"
+uri = "file://ak-balkan-backup.tar.gz"
+type = "unspecified"
+title = "AK Balkan – Quellcode Backup (aktueller Stand)"
