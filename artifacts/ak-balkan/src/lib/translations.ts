@@ -1,7 +1,7 @@
 export const txt: Record<string, Record<string, string>> = {
   sr: {
     welcome: "AUTO MOTO KLUB BALKAN",
-    desc: "Vaš pouzdan partner na putu širom Evrope.",
+    desc: "Sigurnost bez kompromisa. I kada ne treba pomoć.",
     title: "Izaberite paket zaštite:",
     login: "Već ste član? Prijavite se",
     regTitle: "Registracija člana",
@@ -22,7 +22,7 @@ export const txt: Record<string, Record<string, string>> = {
   },
   de: {
     welcome: "AUTO MOTO KLUB BALKAN",
-    desc: "Ihr zuverlässiger Partner auf Europas Straßen.",
+    desc: "Sicherheit ohne Kompromisse. Auch wenn Sie keine Hilfe brauchen.",
     title: "Wählen Sie Ihr Schutzpaket:",
     login: "Bereits Mitglied? Login",
     regTitle: "Mitgliedsregistrierung",
@@ -43,7 +43,7 @@ export const txt: Record<string, Record<string, string>> = {
   },
   en: {
     welcome: "AUTO MOTO KLUB BALKAN",
-    desc: "Your reliable partner on European roads.",
+    desc: "Safety without compromise. Even when you don't need help.",
     title: "Choose your protection package:",
     login: "Already a member? Login",
     regTitle: "Registration",
@@ -64,7 +64,7 @@ export const txt: Record<string, Record<string, string>> = {
   },
   fr: {
     welcome: "AUTO MOTO KLUB BALKAN",
-    desc: "Votre partenaire fiable sur les routes d'Europe.",
+    desc: "Sécurité sans compromis. Même quand vous n'avez pas besoin d'aide.",
     title: "Choisissez votre formule :",
     login: "Déjà membre ? Connexion",
     regTitle: "Inscription",
@@ -85,7 +85,7 @@ export const txt: Record<string, Record<string, string>> = {
   },
   ru: {
     welcome: "AUTO MOTO KLUB BALKAN",
-    desc: "Ваш надежный партнер на дорогах Европы.",
+    desc: "Безопасность без компромиссов. Даже когда помощь не нужна.",
     title: "Выберите пакет защиты:",
     login: "Уже зарегистрированы? Войти",
     regTitle: "Регистрация",
