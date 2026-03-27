@@ -468,13 +468,137 @@ body {
   margin-bottom: 20px;
 }
 
+/* PARTNERS SECTION */
+.partners-section {
+  padding: 60px 20px 70px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.partners-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.partners-desc {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.95rem;
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.7;
+  font-style: italic;
+}
+
+.partners-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+
+.partner-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(197, 160, 89, 0.2);
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  backdrop-filter: blur(8px);
+}
+
+.partner-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.partner-top {
+  padding: 25px 20px 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 2px solid;
+}
+
+.partner-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.partner-badge {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding: 3px 10px;
+  border: 1px solid;
+  border-radius: 20px;
+  opacity: 0.9;
+}
+
+.partner-body {
+  padding: 18px 20px 22px;
+}
+
+.partner-name {
+  font-family: 'Syncopate', sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+  color: var(--white);
+  margin-bottom: 5px;
+}
+
+.partner-category {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.5);
+  display: block;
+  margin-bottom: 14px;
+}
+
+.partner-discount {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.discount-label {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.discount-value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.partner-desc {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.6;
+}
+
+/* FOOTER */
+.site-footer {
+  text-align: center;
+  padding: 20px;
+  border-top: 1px solid rgba(197, 160, 89, 0.2);
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.4);
+}
+
 /* RESPONSIVE */
+@media (max-width: 1100px) {
+  .partners-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
 @media (max-width: 992px) {
   .package-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 650px) {
   .package-grid { grid-template-columns: 1fr; }
+  .partners-grid { grid-template-columns: 1fr; }
   .site-header h1 { font-size: 1.5rem; letter-spacing: 3px; }
   .auth-container { margin: 20px; }
 }

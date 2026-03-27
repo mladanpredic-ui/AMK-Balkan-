@@ -15,6 +15,10 @@ export const txt: Record<string, Record<string, string>> = {
     btnSub: "POTVRDI",
     select: "IZABERI",
     back: "Nazad",
+    partnersTitle: "Ekskluzivne pogodnosti za članove",
+    partnersDesc: "Kao član Auto Moto Kluba Balkan, uživate u specijalnim popustima i povlasticama kod naših partnera.",
+    discount: "Popust",
+    partnerBadge: "PARTNER KLUBA",
   },
   de: {
     welcome: "AUTO MOTO KLUB BALKAN",
@@ -32,6 +36,10 @@ export const txt: Record<string, Record<string, string>> = {
     btnSub: "BESTÄTIGEN",
     select: "WÄHLEN",
     back: "Zurück",
+    partnersTitle: "Exklusive Mitgliedervorteile",
+    partnersDesc: "Als Mitglied des Auto Moto Klubs Balkan genießen Sie Sonderrabatte und Vergünstigungen bei unseren Partnern.",
+    discount: "Rabatt",
+    partnerBadge: "KLUB-PARTNER",
   },
   en: {
     welcome: "AUTO MOTO KLUB BALKAN",
@@ -49,6 +57,10 @@ export const txt: Record<string, Record<string, string>> = {
     btnSub: "CONFIRM",
     select: "CHOOSE",
     back: "Back",
+    partnersTitle: "Exclusive Member Benefits",
+    partnersDesc: "As a member of Auto Moto Klub Balkan, you enjoy special discounts and privileges with our partners.",
+    discount: "Discount",
+    partnerBadge: "CLUB PARTNER",
   },
   fr: {
     welcome: "AUTO MOTO KLUB BALKAN",
@@ -66,6 +78,10 @@ export const txt: Record<string, Record<string, string>> = {
     btnSub: "CONFIRMER",
     select: "CHOISIR",
     back: "Retour",
+    partnersTitle: "Avantages exclusifs pour les membres",
+    partnersDesc: "En tant que membre de l'Auto Moto Klub Balkan, vous bénéficiez de remises spéciales chez nos partenaires.",
+    discount: "Réduction",
+    partnerBadge: "PARTENAIRE CLUB",
   },
   ru: {
     welcome: "AUTO MOTO KLUB BALKAN",
@@ -83,5 +99,9 @@ export const txt: Record<string, Record<string, string>> = {
     btnSub: "ПОДТВЕРДИТЬ",
     select: "ВЫБРАТЬ",
     back: "Назад",
+    partnersTitle: "Эксклюзивные преимущества для членов",
+    partnersDesc: "Как член Auto Moto Klub Balkan, вы пользуетесь специальными скидками у наших партнеров.",
+    discount: "Скидка",
+    partnerBadge: "ПАРТНЁР КЛУБА",
   },
 };
