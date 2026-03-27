@@ -76,7 +76,7 @@ export default function Login() {
           ))}
         </div>
 
-        <h1>AK BALKAN</h1>
+        <h1 style={{ fontSize: "1.1rem", letterSpacing: "2px" }}>AUTO MOTO KLUB BALKAN</h1>
         <p style={{ color: "var(--gold)", marginBottom: "25px", marginTop: "8px" }}>{t.sub}</p>
 
         <form onSubmit={handleSubmit}>

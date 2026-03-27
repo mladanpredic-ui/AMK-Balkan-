@@ -1,6 +1,6 @@
 export const txt: Record<string, Record<string, string>> = {
   sr: {
-    welcome: "AK BALKAN",
+    welcome: "AUTO MOTO KLUB BALKAN",
     desc: "Vaš pouzdan partner na putu širom Evrope.",
     title: "Izaberite paket zaštite:",
     login: "Već ste član? Prijavite se",
@@ -17,7 +17,7 @@ export const txt: Record<string, Record<string, string>> = {
     back: "Nazad",
   },
   de: {
-    welcome: "AK BALKAN",
+    welcome: "AUTO MOTO KLUB BALKAN",
     desc: "Ihr zuverlässiger Partner auf Europas Straßen.",
     title: "Wählen Sie Ihr Schutzpaket:",
     login: "Bereits Mitglied? Login",
@@ -34,7 +34,7 @@ export const txt: Record<string, Record<string, string>> = {
     back: "Zurück",
   },
   en: {
-    welcome: "AK BALKAN",
+    welcome: "AUTO MOTO KLUB BALKAN",
     desc: "Your reliable partner on European roads.",
     title: "Choose your protection package:",
     login: "Already a member? Login",
@@ -51,7 +51,7 @@ export const txt: Record<string, Record<string, string>> = {
     back: "Back",
   },
   fr: {
-    welcome: "AK BALKAN",
+    welcome: "AUTO MOTO KLUB BALKAN",
     desc: "Votre partenaire fiable sur les routes d'Europe.",
     title: "Choisissez votre formule :",
     login: "Déjà membre ? Connexion",
@@ -68,7 +68,7 @@ export const txt: Record<string, Record<string, string>> = {
     back: "Retour",
   },
   ru: {
-    welcome: "AK BALKAN",
+    welcome: "AUTO MOTO KLUB BALKAN",
     desc: "Ваш надежный партнер на дорогах Европы.",
     title: "Выберите пакет защиты:",
     login: "Уже зарегистрированы? Войти",

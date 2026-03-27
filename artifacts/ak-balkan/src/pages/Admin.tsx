@@ -101,7 +101,7 @@ export default function Admin() {
   return (
     <div style={{ display: "flex", minHeight: "100vh", fontFamily: "sans-serif" }}>
       <div style={{ width: "240px", background: "#092e54", color: "white", padding: "20px", position: "fixed", height: "100vh" }}>
-        <h2 style={{ color: "#c5a059", marginBottom: "5px" }}>AK BALKAN</h2>
+        <h2 style={{ color: "#c5a059", marginBottom: "5px", fontSize: "0.9rem", letterSpacing: "1px" }}>AUTO MOTO KLUB BALKAN</h2>
         <p style={{ fontSize: "12px", opacity: 0.7, marginBottom: "20px" }}>Founder Dashboard</p>
         <hr style={{ opacity: 0.1, marginBottom: "20px" }} />
         <div
