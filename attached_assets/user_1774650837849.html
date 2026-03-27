@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AK Balkan | Profil</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="reg-card">
+    <div class="header-area">
+        <h1 id="user-welcome">Profil člana</h1>
+        <div id="status-container">
+            <span id="status-pill" class="status-pill">Provera statusa...</span>
+        </div>
+    </div>
+
+    <div class="user-info-section">
+        <div class="info-row">
+            <label class="label">Ime i Prezime:</label>
+            <div id="m-name" class="info-val">-</div>
+        </div>
+        <div class="info-row">
+            <label class="label">Članski broj (ID):</label>
+            <div id="m-id" class="info-val">-</div>
+        </div>
+        <div class="info-row">
+            <label class="label">Registarska oznaka:</label>
+            <div id="m-plate" class="info-val">-</div>
+        </div>
+        <div class="info-row">
+            <label class="label">Paket:</label>
+            <div id="m-package" class="info-val">-</div>
+        </div>
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid rgba(197, 160, 89, 0.2); margin: 20px 0;">
+
+    <div id="sos-section">
+        <h2 style="color: var(--red);">POMOĆ NA PUTU</h2>
+        <p style="font-size: 12px; margin-bottom: 15px;">Klikom na dugme šaljete Vašu tačnu lokaciju našem centru.</p>
+        <button id="sos-trigger" class="btn-main" style="background: var(--red); color: white; font-size: 20px; padding: 20px;">
+            ⚠️ POŠALJI SOS
+        </button>
+        <p id="sos-msg" style="display:none; color: var(--green); margin-top: 10px; font-weight: bold;">
+            ✅ SOS poslat! Pomoć stiže.
+        </p>
+    </div>
+
+    <button onclick="handleLogout()" class="btn-back">Odjavi se / Logout</button>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCmSL8TmGrcda-Btnpn0u8mUpWLo6q_aMY",
+        authDomain: "autoklub-balkan.firebaseapp.com",
+        projectId: "autoklub-balkan",
+        storageBucket: "autoklub-balkan.firebasestorage.app",
+        messagingSenderId: "499546593125",
+        appId: "1:499546593125:web:7823602797b37e8338b38c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const userId = localStorage.getItem('currentUser');
+    if (!userId) window.location.href = "login.html";
+
+    let userData = null;
+
+    async function loadUser() {
+        const userDoc = await getDoc(doc(db, "users", userId));
+        if (userDoc.exists()) {
+            userData = userDoc.data();
+            document.getElementById('m-name').innerText = userData.firstName + " " + userData.lastName;
+            document.getElementById('m-id').innerText = userData.memberID;
+            document.getElementById('m-plate').innerText = userData.licensePlate;
+            document.getElementById('m-package').innerText = userData.package;
+            
+            const pill = document.getElementById('status-pill');
+            if (userData.status === "zugang_aktiv") {
+                pill.innerText = "AKTIVAN ČLAN";
+                pill.style.background = "var(--green)";
+            } else {
+                pill.innerText = "ČEKA UPLATU / NEAKTIVAN";
+                pill.style.background = "var(--red)";
+                document.getElementById('sos-trigger').disabled = true;
+                document.getElementById('sos-trigger').style.opacity = "0.5";
+            }
+        }
+    }
+
+    document.getElementById('sos-trigger').onclick = () => {
+        if (!userData || userData.status !== "zugang_aktiv") {
+            alert("Vaš nalog nije aktiviran.");
+            return;
+        }
+
+        if (confirm("Potvrdi slanje SOS poziva?")) {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(async (pos) => {
+                    await addDoc(collection(db, "sos_calls"), {
+                        name: userData.firstName + " " + userData.lastName,
+                        memberID: userData.memberID,
+                        plate: userData.licensePlate,
+                        lat: pos.coords.latitude,
+                        lng: pos.coords.longitude,
+                        status: "novo",
+                        timestamp: serverTimestamp()
+                    });
+                    document.getElementById('sos-msg').style.display = 'block';
+                    alert("Lokacija poslata!");
+                }, () => alert("Molimo uključite GPS!"));
+            }
+        }
+    };
+
+    window.handleLogout = () => {
+        localStorage.removeItem('currentUser');
+        window.location.href = "login.html";
+    };
+
+    loadUser();
+</script>
+
+<style>
+    .info-row { text-align: left; margin-bottom: 15px; }
+    .info-val { background: rgba(255,255,255,0.1); padding: 10px; border-radius: 5px; border-left: 3px solid var(--gold); }
+    .status-pill { padding: 5px 15px; border-radius: 20px; font-size: 12px; font-weight: bold; color: white; display: inline-block; margin-bottom: 20px; }
+</style>
+</body>
+</html>

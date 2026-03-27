@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "AK Balkan"
+version = "1.0.0"
+id = "artifacts/ak-balkan"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24387
+
+[services.development]
+run = "pnpm --filter @workspace/ak-balkan run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/ak-balkan", "run", "build" ]
+publicDir = "artifacts/ak-balkan/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24387"
+BASE_PATH = "/"

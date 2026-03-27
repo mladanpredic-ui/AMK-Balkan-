@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <title>AKB FOUNDER | Control Center</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root { --blue: #092e54; --gold: #c5a059; --red: #a52a2a; --green: #27ae60; }
+        body { font-family: sans-serif; background: #f0f2f5; margin: 0; display: flex; }
+        .sidebar { width: 260px; background: var(--blue); color: white; height: 100vh; position: fixed; padding: 20px; }
+        .main { margin-left: 300px; padding: 30px; width: calc(100% - 300px); }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; border-bottom: 1px solid #eee; text-align: left; font-size: 14px; }
+        .btn { padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .btn-green { background: var(--green); color: white; }
+        .btn-red { background: var(--red); color: white; }
+        .nav-link { display: block; padding: 12px; color: white; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.1); cursor: pointer; }
+        .nav-link:hover { background: rgba(255,255,255,0.05); }
+        #login-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: var(--blue); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .status-badge { padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+<div id="login-overlay">
+    <div style="background: white; padding: 30px; border-radius: 8px; width: 300px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+        <h2 style="color: var(--blue);">AKB Admin Login</h2>
+        <input type="email" id="adm-email" placeholder="Email" style="width:100%; padding:12px; margin-bottom:10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+        <input type="password" id="adm-pass" placeholder="Passwort" style="width:100%; padding:12px; margin-bottom:15px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box;">
+        <button class="btn btn-green" style="width:100%" id="do-login">Prijavi se</button>
+    </div>
+</div>
+
+<div class="sidebar">
+    <h2 style="color: var(--gold);">AK BALKAN</h2>
+    <p style="font-size: 12px; opacity: 0.8;">Founder Dashboard</p>
+    <hr style="opacity: 0.1; margin: 20px 0;">
+    <div class="nav-link" onclick="showTab('tab-users')">👥 Članovi (Kunden)</div>
+    <div class="nav-link" onclick="showTab('tab-partners')">🤝 Partneri (Partner)</div>
+    <div class="nav-link" onclick="logout()" style="margin-top:40px; color: var(--gold); font-weight: bold;">🚪 Odjavi se</div>
+</div>
+
+<div class="main">
+    <div id="tab-users" class="card">
+        <h2 style="color: var(--blue);">Upravljanje članovima</h2>
+        <table id="user-table">
+            <thead>
+                <tr><th>ID</th><th>Ime</th><th>Email</th><th>Paket</th><th>Status</th><th>Akcija</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+    <div id="tab-partners" class="card" style="display:none;">
+        </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc, query } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyCmSL8TmGrcda-Btnpn0u8mUpWLo6q_aMY",
+        authDomain: "autoklub-balkan.firebaseapp.com",
+        projectId: "autoklub-balkan",
+        storageBucket: "autoklub-balkan.firebasestorage.app",
+        messagingSenderId: "499546593125",
+        appId: "1:499546593125:web:7823602797b37e8338b38c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    // KORREKTUR: Warten bis HTML geladen ist
+    document.addEventListener('DOMContentLoaded', () => {
+        const btn = document.getElementById('do-login');
+        if(btn) {
+            btn.onclick = () => {
+                const email = document.getElementById('adm-email').value;
+                const pass = document.getElementById('adm-pass').value;
+                signInWithEmailAndPassword(auth, email, pass)
+                .catch(e => alert("Greška: " + e.message));
+            };
+        }
+    });
+    
+    window.logout = () => signOut(auth);
+
+    onAuthStateChanged(auth, user => {
+        document.getElementById('login-overlay').style.display = user ? 'none' : 'flex';
+        if(user) { loadUsers(); }
+    });
+
+    function loadUsers() {
+        // KORREKTUR: Ohne orderBy laden, um Fehler bei manuellen Einträgen zu vermeiden
+        onSnapshot(collection(db, "users"), snap => {
+            const tbody = document.querySelector("#user-table tbody");
+            tbody.innerHTML = "";
+            snap.forEach(dSnap => {
+                const u = dSnap.data();
+                const isActive = u.status === 'zugang_aktiv';
+                tbody.innerHTML += `<tr>
+                    <td><b>${u.memberID}</b></td>
+                    <td>${u.firstName} ${u.lastName}</td>
+                    <td>${u.email}</td>
+                    <td>${u.package || 'Auto'}</td>
+                    <td><span class="status-badge" style="background:${isActive ? '#d4edda':'#fff3cd'}">${isActive ? 'AKTIVAN' : 'ČEKA'}</span></td>
+                    <td>
+                        ${!isActive ? `<button class="btn btn-green" onclick="activateUser('${dSnap.id}')">Aktiviraj</button>` : '✔️'}
+                        <button class="btn btn-red" onclick="deleteUser('${dSnap.id}')">X</button>
+                    </td>
+                </tr>`;
+            });
+        });
+    }
+
+    window.activateUser = async (id) => { if(confirm("Aktiviraj?")) await updateDoc(doc(db, "users", id), { status: "zugang_aktiv" }); };
+    window.deleteUser = async (id) => { if(confirm("Obrisati?")) await deleteDoc(doc(db, "users", id)); };
+    window.showTab = (id) => { document.getElementById('tab-users').style.display = id === 'tab-users' ? 'block' : 'none'; };
+</script>
+</body>
+</html>

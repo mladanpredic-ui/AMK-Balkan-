@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registracija | AK Balkan</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="reg-card">
+    <div class="lang-nav">
+        <button class="l-btn active" onclick="chLang('sr', this)">SR 🇷🇸</button>
+        <button class="l-btn" onclick="chLang('de', this)">DE 🇩🇪</button>
+        <button class="l-btn" onclick="chLang('en', this)">EN 🇬🇧</button>
+        <button class="l-btn" onclick="chLang('fr', this)">FR 🇫🇷</button>
+        <button class="l-btn" onclick="chLang('ru', this)">RU 🇷🇺</button>
+    </div>
+
+    <h2 id="h-title">ČLANSKA REGISTRACIJA</h2>
+
+    <form id="regForm">
+        <input type="text" id="fn" placeholder="Ime" required>
+        <input type="text" id="ln" placeholder="Prezime" required>
+        <input type="email" id="em" placeholder="E-mail" required>
+        <input type="text" id="lp" placeholder="Registarska oznaka" required>
+        <input type="password" id="pw" placeholder="Lozinka (Passwort)" required minlength="6">
+
+        <label class="label" id="l-pkg">Izaberite paket:</label>
+        <select id="pk" style="border: 2px solid var(--gold); font-weight: bold;">
+            <option value="Moto">MOTO (39€)</option>
+            <option value="Auto">AUTO (89€)</option>
+            <option value="Premium">PREMIUM (159€)</option>
+        </select>
+
+        <label class="label" id="l-lng">Jezik ugovora:</label>
+        <select id="cl">
+            <option value="sr">Samo Srpski</option>
+            <option value="de">Srpski + Deutsch</option>
+            <option value="en">Srpski + English</option>
+            <option value="fr">Srpski + Français</option>
+            <option value="ru">Srpski + Pусский</option>
+        </select>
+
+        <div class="agb-row">
+            <input type="checkbox" required><br>
+            <label id="l-agb">Prihvatam uslove poslovanja.</label>
+        </div>
+
+        <button type="submit" class="btn-submit" id="b-sub">REGISTRUJ SE</button>
+    </form>
+</div>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+import { Switch, Route, Router as WouterRouter } from "wouter";
+import Home from "@/pages/Home";
+import Register from "@/pages/Register";
+import Login from "@/pages/Login";
+import Profil from "@/pages/Profil";
+import Vertrag from "@/pages/Vertrag";
+import Admin from "@/pages/Admin";
+import Partner from "@/pages/Partner";
+import PomocNaPutu from "@/pages/PomocNaPutu";
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Home} />
+      <Route path="/register" component={Register} />
+      <Route path="/login" component={Login} />
+      <Route path="/profil" component={Profil} />
+      <Route path="/vertrag" component={Vertrag} />
+      <Route path="/admin" component={Admin} />
+      <Route path="/partner" component={Partner} />
+      <Route path="/pomocnaputu" component={PomocNaPutu} />
+      <Route>
+        <div style={{ textAlign: "center", padding: "50px", color: "white" }}>
+          <h2>404 - Stranica nije pronađena</h2>
+        </div>
+      </Route>
+    </Switch>
+  );
+}
+
+function App() {
+  return (
+    <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+      <Router />
+    </WouterRouter>
+  );
+}
+
+export default App;
