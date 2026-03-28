@@ -23,12 +23,26 @@ const DEMO_USER: UserData = {
   email: "marko@example.com",
 };
 
+const PANNE_TYPES = [
+  { key: "reifen",    icon: "🔧", label: "Reifenpanne",          sub: "Plattfuß / Reifen kaputt",         vehicle: "Servicewagen" },
+  { key: "tank",      icon: "⛽", label: "Leerer Tank",           sub: "Benzin / Diesel leer",             vehicle: "Servicewagen" },
+  { key: "akku",      icon: "🔋", label: "Leerer Akku (E-Auto)", sub: "Elektrofahrzeug — Akku entleert",  vehicle: "Servicewagen" },
+  { key: "motor",     icon: "🔩", label: "Motorschaden",          sub: "Motor springt nicht an / Defekt", vehicle: "Abschleppwagen" },
+  { key: "unfall",    icon: "🚨", label: "Unfall",                sub: "Kollision / Fahrzeug nicht fahrbar", vehicle: "Abschleppwagen + Polizei" },
+  { key: "schloss",   icon: "🔑", label: "Ausgesperrt",           sub: "Schlüssel im Auto eingeschlossen", vehicle: "Servicewagen" },
+  { key: "getriebe",  icon: "⚙️", label: "Getriebe / Antrieb",   sub: "Getriebe, Kupplung, Antriebswelle", vehicle: "Abschleppwagen" },
+  { key: "sonstiges", icon: "❓", label: "Sonstiges",             sub: "Andere Panne oder Problem",        vehicle: "Wird eingeschätzt" },
+];
+
 export default function Profil() {
   const [, navigate] = useLocation();
   const [userData, setUserData] = useState<UserData | null>(null);
   const [sosSent, setSosSent] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isDemo, setIsDemo] = useState(false);
+  const [showPanneMenu, setShowPanneMenu] = useState(false);
+  const [selectedPanne, setSelectedPanne] = useState<typeof PANNE_TYPES[0] | null>(null);
+  const [sending, setSending] = useState(false);
 
   useEffect(() => {
     const userId = localStorage.getItem("currentUser");
@@ -40,45 +54,64 @@ export default function Profil() {
     }
     (async () => {
       const snap = await getDoc(doc(db, "users", userId));
-      if (snap.exists()) {
-        setUserData(snap.data() as UserData);
-      }
+      if (snap.exists()) setUserData(snap.data() as UserData);
       setLoading(false);
     })();
   }, [navigate]);
 
-  const handleSOS = () => {
-    if (isDemo) {
-      setSosSent(true);
-      return;
-    }
+  const handleSOSClick = () => {
     if (!userData || userData.status !== "zugang_aktiv") {
       alert("Vaš nalog nije aktiviran.");
       return;
     }
-    if (!confirm("Potvrdi slanje SOS poziva?")) return;
+    setShowPanneMenu(true);
+  };
+
+  const handleSendSOS = async (panne: typeof PANNE_TYPES[0]) => {
+    setSelectedPanne(panne);
+    setSending(true);
+
+    if (isDemo) {
+      setTimeout(() => {
+        setSending(false);
+        setSosSent(true);
+        setShowPanneMenu(false);
+      }, 1200);
+      return;
+    }
 
     if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(async (pos) => {
-        await addDoc(collection(db, "sos_calls"), {
-          name: `${userData.firstName} ${userData.lastName}`,
-          memberID: userData.memberID,
-          plate: userData.licensePlate,
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          status: "novo",
-          timestamp: serverTimestamp(),
-        });
-        setSosSent(true);
-      }, () => alert("Molimo uključite GPS!"));
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          await addDoc(collection(db, "sos_calls"), {
+            name: `${userData!.firstName} ${userData!.lastName}`,
+            memberID: userData!.memberID,
+            plate: userData!.licensePlate,
+            package: userData!.package,
+            panneType: panne.key,
+            panneLabel: panne.label,
+            requiredVehicle: panne.vehicle,
+            lat: pos.coords.latitude,
+            lng: pos.coords.longitude,
+            status: "novo",
+            timestamp: serverTimestamp(),
+          });
+          setSending(false);
+          setSosSent(true);
+          setShowPanneMenu(false);
+        },
+        () => {
+          setSending(false);
+          alert("Molimo uključite GPS!");
+        }
+      );
+    } else {
+      setSending(false);
+      alert("GPS nije dostupan.");
     }
   };
 
   const handleLogout = () => {
-    if (isDemo) {
-      navigate("/login");
-      return;
-    }
     localStorage.removeItem("currentUser");
     navigate("/login");
   };
@@ -104,6 +137,83 @@ export default function Profil() {
         </div>
       )}
 
+      {/* PANNE SELECTION OVERLAY */}
+      {showPanneMenu && (
+        <div style={{
+          position: "fixed", inset: 0, background: "rgba(6,26,48,0.92)",
+          display: "flex", alignItems: "center", justifyContent: "center",
+          zIndex: 1000, padding: "20px"
+        }}>
+          <div style={{ background: "#0d3460", border: "1px solid rgba(197,160,89,0.3)", borderRadius: "18px", width: "100%", maxWidth: "500px", overflow: "hidden", boxShadow: "0 30px 80px rgba(0,0,0,0.6)" }}>
+
+            {/* Modal Header */}
+            <div style={{ background: "#092e54", borderBottom: "2px solid #800020", padding: "20px 24px" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                <div>
+                  <h2 style={{ color: "#e63946", margin: 0, fontSize: "1rem", letterSpacing: "2px", fontFamily: "Syncopate, sans-serif" }}>
+                    ⚠ SOS — PANNE
+                  </h2>
+                  <p style={{ color: "rgba(255,255,255,0.5)", margin: "5px 0 0", fontSize: "0.78rem" }}>
+                    Was ist passiert? Bitte wählen Sie aus:
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowPanneMenu(false)}
+                  style={{ background: "rgba(255,255,255,0.08)", border: "none", color: "rgba(255,255,255,0.5)", width: "34px", height: "34px", borderRadius: "50%", cursor: "pointer", fontSize: "1.1rem", display: "flex", alignItems: "center", justifyContent: "center" }}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+
+            {/* Panne Options */}
+            <div style={{ padding: "16px", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", maxHeight: "65vh", overflowY: "auto" }}>
+              {PANNE_TYPES.map((p) => (
+                <button
+                  key={p.key}
+                  onClick={() => !sending && handleSendSOS(p)}
+                  disabled={sending}
+                  style={{
+                    background: selectedPanne?.key === p.key && sending
+                      ? "rgba(197,160,89,0.25)"
+                      : "rgba(255,255,255,0.05)",
+                    border: selectedPanne?.key === p.key && sending
+                      ? "2px solid #c5a059"
+                      : "1px solid rgba(255,255,255,0.12)",
+                    borderRadius: "12px",
+                    padding: "16px 12px",
+                    cursor: sending ? "not-allowed" : "pointer",
+                    textAlign: "left",
+                    transition: "all 0.2s",
+                    color: "white",
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!sending) (e.currentTarget as HTMLButtonElement).style.background = "rgba(197,160,89,0.12)";
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!sending) (e.currentTarget as HTMLButtonElement).style.background = "rgba(255,255,255,0.05)";
+                  }}
+                >
+                  <div style={{ fontSize: "1.8rem", marginBottom: "8px" }}>{p.icon}</div>
+                  <div style={{ fontWeight: "700", fontSize: "0.82rem", marginBottom: "4px", color: "white" }}>{p.label}</div>
+                  <div style={{ fontSize: "0.7rem", color: "rgba(255,255,255,0.45)", lineHeight: "1.3", marginBottom: "8px" }}>{p.sub}</div>
+                  <div style={{ fontSize: "0.68rem", background: "rgba(197,160,89,0.15)", color: "#c5a059", padding: "3px 8px", borderRadius: "10px", display: "inline-block", fontWeight: "600" }}>
+                    🚗 {p.vehicle}
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            {/* Sending Status */}
+            {sending && (
+              <div style={{ padding: "16px 20px", background: "rgba(230,57,70,0.1)", borderTop: "1px solid rgba(230,57,70,0.3)", textAlign: "center", color: "#e63946", fontWeight: "700", fontSize: "0.85rem", letterSpacing: "1px" }}>
+                📡 GPS wird ermittelt — SOS wird gesendet...
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       <div className="reg-card" style={{ width: "100%", maxWidth: "480px" }}>
 
         {/* Header */}
@@ -116,7 +226,7 @@ export default function Profil() {
             <span style={{ background: isActive ? "rgba(39,174,96,0.2)" : "rgba(230,57,70,0.2)", color: isActive ? "#27ae60" : "#e63946", border: `1px solid ${isActive ? "#27ae60" : "#e63946"}`, padding: "4px 14px", borderRadius: "20px", fontSize: "0.72rem", fontWeight: "700", letterSpacing: "1px" }}>
               {isActive ? "✓ AKTIVAN ČLAN" : "⏳ ČEKA AKTIVACIJU"}
             </span>
-            <span style={{ background: `rgba(197,160,89,0.15)`, color: pkgColor, border: `1px solid ${pkgColor}`, padding: "4px 14px", borderRadius: "20px", fontSize: "0.72rem", fontWeight: "700", letterSpacing: "1px" }}>
+            <span style={{ background: "rgba(197,160,89,0.15)", color: pkgColor, border: `1px solid ${pkgColor}`, padding: "4px 14px", borderRadius: "20px", fontSize: "0.72rem", fontWeight: "700", letterSpacing: "1px" }}>
               {userData?.package || "—"}
             </span>
           </div>
@@ -141,24 +251,36 @@ export default function Profil() {
 
         {/* SOS Section */}
         <div style={{ marginBottom: "20px" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "8px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "8px" }}>
             <h2 style={{ color: "var(--red)", fontSize: "0.95rem", letterSpacing: "1px" }}>⚠ POMOĆ NA PUTU</h2>
           </div>
           <p style={{ fontSize: "0.8rem", marginBottom: "15px", color: "rgba(255,255,255,0.6)", lineHeight: "1.5" }}>
-            Klikom na dugme šaljete Vašu tačnu GPS lokaciju našem dispečerskom centru. Pomoć stiže za 30–60 min.
+            Klikom na dugme odaberite vrstu kvara — šaljemo pravo vozilo.
           </p>
-          <button
-            className="btn-sos"
-            onClick={handleSOS}
-            disabled={!isActive || sosSent}
-          >
-            {sosSent ? "✅ SOS POSLAT — POMOĆ DOLAZI" : "⚠ POŠALJI SOS"}
-          </button>
-          {sosSent && (
-            <p style={{ color: "var(--green)", marginTop: "12px", fontWeight: "bold", textAlign: "center", fontSize: "0.85rem" }}>
-              ✅ Lokacija primljena! Ekipa je na putu.
-            </p>
+
+          {!sosSent ? (
+            <button
+              className="btn-sos"
+              onClick={handleSOSClick}
+              disabled={!isActive}
+            >
+              ⚠ POŠALJI SOS
+            </button>
+          ) : (
+            <div style={{ background: "rgba(39,174,96,0.1)", border: "1px solid #27ae60", borderRadius: "12px", padding: "18px", textAlign: "center" }}>
+              <div style={{ fontSize: "2rem", marginBottom: "8px" }}>{selectedPanne?.icon}</div>
+              <div style={{ color: "#27ae60", fontWeight: "700", fontSize: "0.9rem", marginBottom: "4px" }}>
+                ✅ SOS POSLAT — POMOĆ DOLAZI
+              </div>
+              <div style={{ color: "rgba(255,255,255,0.6)", fontSize: "0.8rem", marginBottom: "6px" }}>
+                Panne: <strong style={{ color: "white" }}>{selectedPanne?.label}</strong>
+              </div>
+              <div style={{ background: "rgba(197,160,89,0.15)", color: "#c5a059", padding: "4px 12px", borderRadius: "10px", display: "inline-block", fontSize: "0.75rem", fontWeight: "600" }}>
+                🚗 {selectedPanne?.vehicle} unterwegs
+              </div>
+            </div>
           )}
+
           {!isActive && (
             <p style={{ color: "rgba(255,255,255,0.4)", fontSize: "0.75rem", textAlign: "center", marginTop: "8px" }}>
               SOS dostupan samo za aktivne članove.
