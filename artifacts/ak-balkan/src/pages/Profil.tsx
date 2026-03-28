@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { doc, getDoc, addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { QRCodeSVG } from "qrcode.react";
 
 interface UserData {
   firstName: string;
@@ -43,6 +44,7 @@ export default function Profil() {
   const [showPanneMenu, setShowPanneMenu] = useState(false);
   const [selectedPanne, setSelectedPanne] = useState<typeof PANNE_TYPES[0] | null>(null);
   const [sending, setSending] = useState(false);
+  const [showQR, setShowQR] = useState(false);
 
   useEffect(() => {
     const userId = localStorage.getItem("currentUser");
@@ -248,6 +250,92 @@ export default function Profil() {
         </div>
 
         <hr style={{ border: 0, borderTop: "1px solid rgba(197,160,89,0.2)", margin: "20px 0" }} />
+
+        {/* QR Code Section */}
+        <div style={{ marginBottom: "20px" }}>
+          <button
+            onClick={() => setShowQR(!showQR)}
+            style={{
+              width: "100%", padding: "14px 16px",
+              background: showQR ? "rgba(197,160,89,0.15)" : "rgba(197,160,89,0.07)",
+              border: "1px solid rgba(197,160,89,0.35)",
+              borderRadius: "12px", cursor: "pointer",
+              display: "flex", alignItems: "center", justifyContent: "space-between",
+              color: "#c5a059", fontWeight: "700", fontSize: "0.85rem",
+              fontFamily: "Montserrat, sans-serif", letterSpacing: "1px",
+              transition: "0.2s",
+            }}
+          >
+            <span>🪪 MITGLIEDSAUSWEIS / ČLANSKA KARTA</span>
+            <span style={{ fontSize: "0.9rem", opacity: 0.7 }}>{showQR ? "▲" : "▼"}</span>
+          </button>
+
+          {showQR && isActive && (
+            <div style={{
+              background: "white", borderRadius: "0 0 14px 14px",
+              border: "1px solid rgba(197,160,89,0.35)", borderTop: "none",
+              padding: "24px 20px", textAlign: "center",
+            }}>
+              {/* Card Header */}
+              <div style={{ background: "#092e54", borderRadius: "10px", padding: "12px 16px", marginBottom: "18px", display: "flex", alignItems: "center", gap: "12px" }}>
+                <img src="/logo.png" alt="Logo" style={{ width: "38px" }} />
+                <div style={{ textAlign: "left" }}>
+                  <div style={{ color: "#c5a059", fontSize: "0.65rem", fontWeight: "700", letterSpacing: "2px" }}>AUTO MOTO KLUB BALKAN</div>
+                  <div style={{ color: "rgba(255,255,255,0.5)", fontSize: "0.6rem", letterSpacing: "1px" }}>ČLANSKA KARTA</div>
+                </div>
+                <div style={{ marginLeft: "auto", background: "rgba(39,174,96,0.2)", border: "1px solid #27ae60", color: "#27ae60", padding: "3px 10px", borderRadius: "10px", fontSize: "0.62rem", fontWeight: "700" }}>
+                  ✓ AKTIV
+                </div>
+              </div>
+
+              {/* QR Code */}
+              <div style={{ display: "inline-block", padding: "12px", background: "white", borderRadius: "12px", boxShadow: "0 4px 20px rgba(0,0,0,0.12)", border: "2px solid #092e54", marginBottom: "14px" }}>
+                <QRCodeSVG
+                  value={JSON.stringify({
+                    klub: "Auto Moto Klub Balkan",
+                    id: userData?.memberID,
+                    ime: `${userData?.firstName} ${userData?.lastName}`,
+                    paket: userData?.package,
+                    status: "AKTIVAN",
+                  })}
+                  size={170}
+                  bgColor="#ffffff"
+                  fgColor="#092e54"
+                  level="M"
+                  imageSettings={{
+                    src: "/logo.png",
+                    height: 32,
+                    width: 32,
+                    excavate: true,
+                  }}
+                />
+              </div>
+
+              {/* Member Details under QR */}
+              <div style={{ borderTop: "1px solid #eee", paddingTop: "14px" }}>
+                <div style={{ fontSize: "1rem", fontWeight: "700", color: "#092e54", marginBottom: "3px" }}>
+                  {userData?.firstName} {userData?.lastName}
+                </div>
+                <div style={{ fontSize: "0.78rem", color: "#888", marginBottom: "8px" }}>
+                  {userData?.memberID}
+                </div>
+                <div style={{ display: "inline-block", background: "#092e54", color: "#c5a059", padding: "4px 14px", borderRadius: "8px", fontSize: "0.75rem", fontWeight: "700", letterSpacing: "1px" }}>
+                  {userData?.package?.toUpperCase()} PAKET
+                </div>
+              </div>
+
+              <p style={{ fontSize: "0.72rem", color: "#aaa", marginTop: "14px", lineHeight: "1.5" }}>
+                Zeigen Sie diesen QR-Code beim Partner vor, um Ihren Mitgliederrabatt zu erhalten.
+              </p>
+            </div>
+          )}
+
+          {showQR && !isActive && (
+            <div style={{ background: "rgba(230,57,70,0.08)", border: "1px solid rgba(230,57,70,0.3)", borderRadius: "0 0 12px 12px", padding: "20px", textAlign: "center", color: "#e63946", fontSize: "0.85rem" }}>
+              ⏳ QR-Code nur für aktive Mitglieder verfügbar.
+            </div>
+          )}
+        </div>
 
         {/* SOS Section */}
         <div style={{ marginBottom: "20px" }}>
