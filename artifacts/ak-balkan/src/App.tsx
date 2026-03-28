@@ -7,6 +7,7 @@ import Vertrag from "@/pages/Vertrag";
 import Admin from "@/pages/Admin";
 import Partner from "@/pages/Partner";
 import PomocNaPutu from "@/pages/PomocNaPutu";
+import BalkanBackground from "@/components/BalkanBackground";
 
 function Router() {
   return (
@@ -31,7 +32,10 @@ function Router() {
 function App() {
   return (
     <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-      <Router />
+      <BalkanBackground />
+      <div style={{ position: "relative", zIndex: 1 }}>
+        <Router />
+      </div>
     </WouterRouter>
   );
 }

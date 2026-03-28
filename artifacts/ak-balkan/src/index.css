@@ -21,10 +21,7 @@
 
 body {
   font-family: 'Montserrat', sans-serif;
-  background-color: var(--blue);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25' viewBox='0 0 1600 800'%3E%3Cpath fill='%23061a30' d='M-10 600c150-100 300-100 450 0s300 100 450 0 300-100 450 0 300 100 450 0V0H-10z'/%3E%3Cpath fill='%2307223d' d='M-10 400c150-100 300-100 450 0s300 100 450 0 300-100 450 0 300 100 450 0V0H-10z'/%3E%3Cpath fill='%23092e54' d='M-10 200c150-100 300-100 450 0s300 100 450 0 300-100 450 0 300 100 450 0V0H-10z'/%3E%3C/svg%3E");
-  background-attachment: fixed;
-  background-size: cover;
+  background-color: #061a30;
   color: var(--white);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;

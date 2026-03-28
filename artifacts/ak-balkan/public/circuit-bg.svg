@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">
+  <rect width="400" height="400" fill="#092e54"/>
+  <!-- Horizontal traces -->
+  <line x1="0" y1="50" x2="150" y2="50" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="200" y1="50" x2="400" y2="50" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="0" y1="100" x2="400" y2="100" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="50" y1="150" x2="300" y2="150" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="0" y1="200" x2="100" y2="200" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="150" y1="200" x2="400" y2="200" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="0" y1="250" x2="400" y2="250" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="100" y1="300" x2="350" y2="300" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="0" y1="350" x2="200" y2="350" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="300" y1="350" x2="400" y2="350" stroke="#1a4a7a" stroke-width="1.2"/>
+  <!-- Vertical traces -->
+  <line x1="50" y1="0" x2="50" y2="150" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="50" y1="200" x2="50" y2="400" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="100" y1="0" x2="100" y2="400" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="150" y1="50" x2="150" y2="200" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="150" y1="250" x2="150" y2="400" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="200" y1="0" x2="200" y2="100" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="200" y1="150" x2="200" y2="400" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="250" y1="0" x2="250" y2="400" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="300" y1="0" x2="300" y2="300" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="300" y1="350" x2="300" y2="400" stroke="#1a4a7a" stroke-width="1.2"/>
+  <line x1="350" y1="0" x2="350" y2="400" stroke="#1a4a7a" stroke-width="1.2"/>
+  <!-- Component outlines -->
+  <rect x="60" y="110" width="30" height="18" fill="none" stroke="#1d5590" stroke-width="1"/>
+  <rect x="210" y="60" width="24" height="14" fill="none" stroke="#1d5590" stroke-width="1"/>
+  <rect x="160" y="260" width="36" height="20" fill="none" stroke="#1d5590" stroke-width="1"/>
+  <rect x="310" y="160" width="28" height="16" fill="none" stroke="#1d5590" stroke-width="1"/>
+  <!-- Pads / nodes -->
+  <circle cx="50" cy="50" r="4" fill="#1e5c99"/>
+  <circle cx="100" cy="50" r="4" fill="#1e5c99"/>
+  <circle cx="200" cy="50" r="3" fill="#1a4a7a"/>
+  <circle cx="250" cy="50" r="4" fill="#1e5c99"/>
+  <circle cx="350" cy="50" r="3" fill="#1a4a7a"/>
+  <circle cx="50" cy="100" r="4" fill="#1e5c99"/>
+  <circle cx="100" cy="100" r="4" fill="#1e5c99"/>
+  <circle cx="150" cy="100" r="3" fill="#1a4a7a"/>
+  <circle cx="200" cy="100" r="4" fill="#1e5c99"/>
+  <circle cx="250" cy="100" r="4" fill="#1e5c99"/>
+  <circle cx="300" cy="100" r="3" fill="#1a4a7a"/>
+  <circle cx="350" cy="100" r="4" fill="#1e5c99"/>
+  <circle cx="50" cy="150" r="3" fill="#1a4a7a"/>
+  <circle cx="150" cy="150" r="4" fill="#1e5c99"/>
+  <circle cx="200" cy="150" r="4" fill="#1e5c99"/>
+  <circle cx="250" cy="150" r="3" fill="#1a4a7a"/>
+  <circle cx="300" cy="150" r="4" fill="#1e5c99"/>
+  <circle cx="100" cy="200" r="4" fill="#1e5c99"/>
+  <circle cx="150" cy="200" r="3" fill="#1a4a7a"/>
+  <circle cx="200" cy="200" r="4" fill="#1e5c99"/>
+  <circle cx="250" cy="200" r="4" fill="#1e5c99"/>
+  <circle cx="350" cy="200" r="3" fill="#1a4a7a"/>
+  <circle cx="50" cy="250" r="4" fill="#1e5c99"/>
+  <circle cx="100" cy="250" r="3" fill="#1a4a7a"/>
+  <circle cx="150" cy="250" r="4" fill="#1e5c99"/>
+  <circle cx="200" cy="250" r="4" fill="#1e5c99"/>
+  <circle cx="250" cy="250" r="3" fill="#1a4a7a"/>
+  <circle cx="300" cy="250" r="4" fill="#1e5c99"/>
+  <circle cx="350" cy="250" r="4" fill="#1e5c99"/>
+  <circle cx="100" cy="300" r="4" fill="#1e5c99"/>
+  <circle cx="200" cy="300" r="3" fill="#1a4a7a"/>
+  <circle cx="250" cy="300" r="4" fill="#1e5c99"/>
+  <circle cx="300" cy="300" r="4" fill="#1e5c99"/>
+  <circle cx="350" cy="300" r="3" fill="#1a4a7a"/>
+  <circle cx="50" cy="350" r="3" fill="#1a4a7a"/>
+  <circle cx="100" cy="350" r="4" fill="#1e5c99"/>
+  <circle cx="200" cy="350" r="4" fill="#1e5c99"/>
+  <circle cx="300" cy="350" r="3" fill="#1a4a7a"/>
+  <circle cx="350" cy="350" r="4" fill="#1e5c99"/>
+  <!-- Glowing accent dots (signal lights) -->
+  <circle cx="50" cy="100" r="2" fill="#4fc3f7" opacity="0.7"/>
+  <circle cx="250" cy="200" r="2" fill="#4fc3f7" opacity="0.5"/>
+  <circle cx="150" cy="300" r="2" fill="#c5a059" opacity="0.6"/>
+  <circle cx="300" cy="50" r="2" fill="#4fc3f7" opacity="0.6"/>
+  <circle cx="100" cy="250" r="2" fill="#c5a059" opacity="0.5"/>
+  <circle cx="350" cy="350" r="2" fill="#4fc3f7" opacity="0.7"/>
+</svg>
