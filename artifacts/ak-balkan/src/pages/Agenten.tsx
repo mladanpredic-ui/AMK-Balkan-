@@ -248,11 +248,11 @@ export default function Agenten() {
               {agent.salesId}
             </div>
             <div style={{ flex: 1, minWidth: 200, background: "#0a1a2a", border: "1px solid #1e3050", borderRadius: 8, padding: "8px 14px", fontFamily: "monospace", fontSize: "0.78rem", color: "#7aacdc", overflowX: "auto", whiteSpace: "nowrap" }}>
-              {`${window.location.origin}/registrieren?agent=${agent.salesId}`}
+              {`${window.location.origin}/registracija?agent=${agent.salesId}`}
             </div>
             <button
               onClick={() => {
-                navigator.clipboard.writeText(`${window.location.origin}/registrieren?agent=${agent.salesId}`);
+                navigator.clipboard.writeText(`${window.location.origin}/registracija?agent=${agent.salesId}`);
                 setLinkCopied(true);
                 setTimeout(() => setLinkCopied(false), 2000);
               }}

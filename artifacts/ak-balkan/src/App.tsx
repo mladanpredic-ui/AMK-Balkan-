@@ -15,13 +15,13 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/registrieren" component={Register} />
-      <Route path="/anmelden" component={Login} />
+      <Route path="/registracija" component={Register} />
+      <Route path="/prijava" component={Login} />
       <Route path="/profil" component={Profil} />
       <Route path="/vertrag" component={Vertrag} />
       <Route path="/admin" component={Admin} />
-      <Route path="/dienstleister" component={Partner} />
-      <Route path="/pannendienst" component={PomocNaPutu} />
+      <Route path="/partner" component={Partner} />
+      <Route path="/pomocnaputu" component={PomocNaPutu} />
       <Route path="/agb" component={Agb} />
       <Route path="/agenten" component={Agenten} />
       <Route>

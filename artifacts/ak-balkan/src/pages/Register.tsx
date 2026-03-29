@@ -118,7 +118,7 @@ export default function Register() {
 
           {agentSalesId && (
             <div style={{ background: "rgba(197,160,89,0.1)", border: "1px solid rgba(197,160,89,0.4)", borderRadius: 8, padding: "8px 14px", marginBottom: 4, fontSize: "0.8rem", color: "var(--gold)" }}>
-              👔 Empfohlen von Agent: <strong>{agentSalesId}</strong>
+              👔 Empfohlen von Agent / Empfehlung: <strong>{agentSalesId}</strong>
             </div>
           )}
           <label>Paket:</label>
