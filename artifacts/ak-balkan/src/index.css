@@ -84,9 +84,105 @@ body {
 
 /* HEADER */
 .site-header {
-  padding: 50px 20px 40px;
-  text-align: center;
+  padding: 40px 24px 36px;
   border-bottom: 3px solid var(--bordeaux);
+  position: relative;
+}
+
+.header-layout {
+  display: grid;
+  grid-template-columns: 80px 1fr 80px;
+  align-items: center;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.lang-nav-v {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-items: flex-start;
+}
+
+.l-btn-v {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid var(--gold);
+  color: var(--white);
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+  white-space: nowrap;
+  width: 70px;
+  text-align: center;
+}
+
+.l-btn-v.active,
+.l-btn-v:hover {
+  background: var(--gold);
+  color: var(--blue);
+}
+
+.header-center {
+  text-align: center;
+}
+
+.header-right {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding-top: 4px;
+}
+
+.header-login-btn {
+  background: transparent;
+  border: 1.5px solid var(--gold);
+  color: var(--gold);
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.2s;
+  font-size: 0.7rem;
+  letter-spacing: 1px;
+}
+
+.header-login-btn:hover {
+  background: var(--gold);
+  color: var(--blue);
+}
+
+.header-login-icon {
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.header-login-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+@media (max-width: 600px) {
+  .header-layout {
+    grid-template-columns: 60px 1fr 60px;
+    gap: 8px;
+  }
+  .l-btn-v {
+    width: 54px;
+    font-size: 0.65rem;
+    padding: 4px 6px;
+  }
+  .header-login-btn {
+    padding: 6px 8px;
+  }
 }
 
 @keyframes heroShimmer {
@@ -129,7 +225,7 @@ body {
 }
 
 .main-logo {
-  max-width: 185px;
+  max-width: 220px;
   height: auto;
   margin-bottom: 16px;
   animation: logoGlow 3s ease-in-out infinite;
@@ -688,6 +784,105 @@ body {
   font-size: 0.8rem;
   color: rgba(255, 255, 255, 0.65);
   line-height: 1.6;
+}
+
+/* PORTALS */
+.portals-section {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 50px 20px 40px;
+  text-align: center;
+}
+
+.portals-title {
+  font-family: 'Syncopate', sans-serif;
+  color: rgba(255,255,255,0.45);
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+
+.portals-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.portal-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(197,160,89,0.25);
+  border-radius: 12px;
+  padding: 22px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.25s;
+  color: #fff;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.portal-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(197,160,89,0.06) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+.portal-card:hover {
+  border-color: var(--gold);
+  background: rgba(197,160,89,0.08);
+  transform: translateY(-3px);
+}
+
+.portal-card:hover::before {
+  opacity: 1;
+}
+
+.portal-icon {
+  font-size: 1.8rem;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.portal-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.portal-sub {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.45);
+  letter-spacing: 0.5px;
+}
+
+.portal-arrow {
+  font-size: 1rem;
+  color: var(--gold);
+  margin-top: 4px;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  transform: translateX(-4px);
+}
+
+.portal-card:hover .portal-arrow {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+@media (max-width: 600px) {
+  .portals-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* FOOTER */

@@ -140,16 +140,40 @@ export default function Home() {
   return (
     <>
       <header className="site-header">
-        <div className="lang-nav">
-          {langOptions.map((l) => (
-            <button key={l.code} className={`l-btn${lang === l.code ? " active" : ""}`} onClick={() => setLang(l.code)}>
-              {l.label}
+        <div className="header-layout">
+
+          {/* LEFT — vertical language switcher */}
+          <nav className="lang-nav-v">
+            {langOptions.map((l) => (
+              <button
+                key={l.code}
+                className={`l-btn-v${lang === l.code ? " active" : ""}`}
+                onClick={() => setLang(l.code)}
+              >
+                {l.label}
+              </button>
+            ))}
+          </nav>
+
+          {/* CENTER — brand */}
+          <div className="header-center">
+            <h1 className="hero-title">AUTO MOTO KLUB BALKAN</h1>
+            <img src="/logo.png" alt="Auto Moto Klub Balkan" className="main-logo" />
+            <p className="motto-text">{t.desc}</p>
+          </div>
+
+          {/* RIGHT — member login */}
+          <div className="header-right">
+            <button
+              className="header-login-btn"
+              onClick={() => navigate(`/login?lang=${lang}`)}
+            >
+              <span className="header-login-icon">🔑</span>
+              <span className="header-login-label">{t.login}</span>
             </button>
-          ))}
+          </div>
+
         </div>
-        <h1 className="hero-title">AUTO MOTO KLUB BALKAN</h1>
-        <img src="/logo.png" alt="Auto Moto Klub Balkan" className="main-logo" />
-        <p className="motto-text">{t.desc}</p>
       </header>
 
       <section className="package-section">
@@ -165,12 +189,6 @@ export default function Home() {
               <button className={`btn-select${pkg.gold ? " gold" : ""}`}>{t.select}</button>
             </div>
           ))}
-        </div>
-        <div style={{ textAlign: "center", marginTop: "30px" }}>
-          <a href="/login" onClick={(e) => { e.preventDefault(); navigate("/login"); }}
-            style={{ color: "var(--gold)", fontWeight: "bold", textDecoration: "none" }}>
-            {t.login}
-          </a>
         </div>
       </section>
 
@@ -204,11 +222,40 @@ export default function Home() {
         </div>
       </section>
 
+      {/* PORTALS */}
+      <section className="portals-section">
+        <h3 className="portals-title">Portali / Portale</h3>
+        <div className="portals-grid">
+
+          <button className="portal-card" onClick={() => navigate("/partner")}>
+            <span className="portal-icon">🔧</span>
+            <strong className="portal-name">Servicepartner</strong>
+            <span className="portal-sub">Dienstleister-Portal</span>
+            <span className="portal-arrow">→</span>
+          </button>
+
+          <button className="portal-card" onClick={() => navigate("/pomocnaputu")}>
+            <span className="portal-icon">🚗</span>
+            <strong className="portal-name">Pannendienst</strong>
+            <span className="portal-sub">Fahrer-Portal</span>
+            <span className="portal-arrow">→</span>
+          </button>
+
+          <button className="portal-card" onClick={() => navigate("/admin")}>
+            <span className="portal-icon">👔</span>
+            <strong className="portal-name">Vertriebsnetz</strong>
+            <span className="portal-sub">Agenten & Gründer</span>
+            <span className="portal-arrow">→</span>
+          </button>
+
+        </div>
+      </section>
+
       <footer className="site-footer">
         <div className="footer-links">
           <a href={`/agb?lang=${lang}`} onClick={e => { e.preventDefault(); navigate(`/agb?lang=${lang}`); }}>AGB / Uslovi</a>
           <span className="footer-sep">·</span>
-          <a href={`/agb?lang=${lang}#datenschutz`} onClick={e => { e.preventDefault(); navigate(`/agb?lang=${lang}`); }}>Datenschutz / Privatnost</a>
+          <a href={`/agb?lang=${lang}`} onClick={e => { e.preventDefault(); navigate(`/agb?lang=${lang}`); }}>Datenschutz / Privatnost</a>
           <span className="footer-sep">·</span>
           <span>Kontakt: info@akbalkan.rs</span>
           <span className="footer-sep">·</span>
