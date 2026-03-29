@@ -1,13 +1,7 @@
 import { useState } from "react";
 import { useLocation, useSearch } from "wouter";
 
-const langOptions = [
-  { code: "sr", label: "SR 🇷🇸" },
-  { code: "de", label: "DE 🇩🇪" },
-  { code: "en", label: "EN 🇬🇧" },
-  { code: "fr", label: "FR 🇫🇷" },
-  { code: "ru", label: "RU 🇷🇺" },
-];
+import { langOptions, flagUrl } from "@/lib/langOptions";
 
 const content: Record<string, {
   title: string;
@@ -283,8 +277,12 @@ export default function Agb() {
                 cursor: "pointer",
                 fontSize: 13,
                 fontWeight: lang === l.code ? 700 : 400,
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
               }}
             >
+              <img src={flagUrl(l.flag)} alt={l.label} width="20" height="15" style={{ borderRadius: 2 }} />
               {l.label}
             </button>
           ))}

@@ -3,14 +3,7 @@ import { useLocation, useSearch } from "wouter";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { txt } from "@/lib/translations";
-
-const langOptions = [
-  { code: "sr", label: "SR 🇷🇸" },
-  { code: "de", label: "DE 🇩🇪" },
-  { code: "en", label: "EN 🇬🇧" },
-  { code: "fr", label: "FR 🇫🇷" },
-  { code: "ru", label: "RU 🇷🇺" },
-];
+import { langOptions, flagUrl } from "@/lib/langOptions";
 
 const PKG_PRICES: Record<string, number> = {
   Moto: 4200,
@@ -99,7 +92,9 @@ export default function Register() {
               key={l.code}
               className={`l-btn${lang === l.code ? " active" : ""}`}
               onClick={() => setLang(l.code)}
+              style={{ display: "flex", alignItems: "center", gap: 5 }}
             >
+              <img src={flagUrl(l.flag)} alt={l.label} width="20" height="15" style={{ borderRadius: 2 }} />
               {l.label}
             </button>
           ))}

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { langOptions, flagUrl } from "@/lib/langOptions";
 
 const langs: Record<string, Record<string, string>> = {
   sr: { sub: "Prijava članova", num: "Članski broj", pw: "Lozinka", btn: "PRIJAVI SE", foot: "Niste još član?", reg: "Registracija" },
@@ -10,14 +11,6 @@ const langs: Record<string, Record<string, string>> = {
   fr: { sub: "Connexion membre", num: "Numéro de client", pw: "Mot de passe", btn: "SE CONNECTER", foot: "Pas encore membre ?", reg: "Inscription" },
   ru: { sub: "Вход для членов", num: "Номер клиента", pw: "Пароль", btn: "ВОЙТИ", foot: "Еще не член?", reg: "Регистрация" },
 };
-
-const langOptions = [
-  { code: "sr", label: "SRB" },
-  { code: "de", label: "DE" },
-  { code: "en", label: "EN" },
-  { code: "fr", label: "FR" },
-  { code: "ru", label: "RU" },
-];
 
 export default function Login() {
   const [, navigate] = useLocation();
@@ -70,7 +63,9 @@ export default function Login() {
               key={l.code}
               className={`l-btn${lang === l.code ? " active" : ""}`}
               onClick={() => setLang(l.code)}
+              style={{ display: "flex", alignItems: "center", gap: 5 }}
             >
+              <img src={flagUrl(l.flag)} alt={l.label} width="20" height="15" style={{ borderRadius: 2 }} />
               {l.label}
             </button>
           ))}

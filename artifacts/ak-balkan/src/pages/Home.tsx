@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation, useSearch } from "wouter";
 import { txt } from "@/lib/translations";
+import { langOptions, flagUrl } from "@/lib/langOptions";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
@@ -40,14 +41,6 @@ const packages = [
   { id: "Moto", price: "4.200", currency: "RSD", gold: false },
   { id: "Auto", price: "9.000", currency: "RSD", gold: false },
   { id: "Premium", price: "14.000", currency: "RSD", gold: true },
-];
-
-const langOptions = [
-  { code: "sr", label: "SR 🇷🇸" },
-  { code: "de", label: "DE 🇩🇪" },
-  { code: "en", label: "EN 🇬🇧" },
-  { code: "fr", label: "FR 🇫🇷" },
-  { code: "ru", label: "RU 🇷🇺" },
 ];
 
 export interface PartnerCard {
@@ -152,7 +145,8 @@ export default function Home() {
                 className={`l-btn-v${lang === l.code ? " active" : ""}`}
                 onClick={() => setLang(l.code)}
               >
-                {l.label}
+                <img src={flagUrl(l.flag)} alt={l.label} width="22" height="16" style={{ borderRadius: 2, display: "block" }} />
+                <span>{l.label}</span>
               </button>
             ))}
           </nav>
