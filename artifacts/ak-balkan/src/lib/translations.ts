@@ -19,6 +19,9 @@ export const txt: Record<string, Record<string, string>> = {
     partnersDesc: "Kao član Auto Moto Kluba Balkan, uživate u specijalnim popustima i povlasticama kod naših partnera.",
     discount: "Popust",
     partnerBadge: "PARTNER KLUBA",
+    graweLabel: "Ja, ja sam klijent GRAWE osiguranja",
+    graweDiscount: "10% popust za GRAWE klijente!",
+    grawePrice: "Vaša cena sa popustom",
   },
   de: {
     welcome: "AUTO MOTO KLUB BALKAN",
@@ -40,6 +43,9 @@ export const txt: Record<string, Record<string, string>> = {
     partnersDesc: "Als Mitglied des Auto Moto Klubs Balkan genießen Sie Sonderrabatte und Vergünstigungen bei unseren Partnern.",
     discount: "Rabatt",
     partnerBadge: "KLUB-PARTNER",
+    graweLabel: "Ja, ich bin GRAWE-Versicherungskunde",
+    graweDiscount: "10% Rabatt für GRAWE-Kunden!",
+    grawePrice: "Ihr Preis mit Rabatt",
   },
   en: {
     welcome: "AUTO MOTO KLUB BALKAN",
@@ -61,6 +67,9 @@ export const txt: Record<string, Record<string, string>> = {
     partnersDesc: "As a member of Auto Moto Klub Balkan, you enjoy special discounts and privileges with our partners.",
     discount: "Discount",
     partnerBadge: "CLUB PARTNER",
+    graweLabel: "Yes, I am a GRAWE insurance customer",
+    graweDiscount: "10% discount for GRAWE customers!",
+    grawePrice: "Your discounted price",
   },
   fr: {
     welcome: "AUTO MOTO KLUB BALKAN",
@@ -82,6 +91,9 @@ export const txt: Record<string, Record<string, string>> = {
     partnersDesc: "En tant que membre de l'Auto Moto Klub Balkan, vous bénéficiez de remises spéciales chez nos partenaires.",
     discount: "Réduction",
     partnerBadge: "PARTENAIRE CLUB",
+    graweLabel: "Oui, je suis client GRAWE",
+    graweDiscount: "10% de réduction pour les clients GRAWE !",
+    grawePrice: "Votre prix avec réduction",
   },
   ru: {
     welcome: "AUTO MOTO KLUB BALKAN",
@@ -103,5 +115,8 @@ export const txt: Record<string, Record<string, string>> = {
     partnersDesc: "Как член Auto Moto Klub Balkan, вы пользуетесь специальными скидками у наших партнеров.",
     discount: "Скидка",
     partnerBadge: "ПАРТНЁР КЛУБА",
+    graweLabel: "Да, я клиент страховой компании GRAWE",
+    graweDiscount: "Скидка 10% для клиентов GRAWE!",
+    grawePrice: "Ваша цена со скидкой",
   },
 };

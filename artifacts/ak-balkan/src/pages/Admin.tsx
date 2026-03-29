@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
-import { collection, onSnapshot, doc, updateDoc, deleteDoc } from "firebase/firestore";
+import {
+  collection, onSnapshot, doc, updateDoc, deleteDoc, addDoc, serverTimestamp
+} from "firebase/firestore";
 import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "firebase/auth";
 import { db, auth } from "@/lib/firebase";
 
@@ -12,32 +14,100 @@ interface Member {
   licensePlate: string;
   package: string;
   status: string;
+  isGraweCustomer?: boolean;
+  finalPrice?: number;
+  basePrice?: number;
+  createdAt?: string;
+}
+
+interface Agent {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  region: string;
+  commissionRate: number;
+  totalSales: number;
+  totalCommission: number;
+  status: string;
+  createdAt?: string;
+}
+
+interface ServicePartner {
+  id: string;
+  name: string;
+  type: string;
+  city: string;
+  phone: string;
+  address: string;
+  coverage: string;
+  status: string;
   createdAt?: string;
 }
 
 const DEMO_MEMBERS: Member[] = [
-  { id: "1", memberID: "AMK-2024-0001", firstName: "Marko", lastName: "Petrović", email: "marko@example.com", licensePlate: "BG 123-AB", package: "Premium", status: "zugang_aktiv" },
-  { id: "2", memberID: "AMK-2024-0002", firstName: "Stefan", lastName: "Nikolić", email: "stefan@example.com", licensePlate: "NS 456-CD", package: "Auto", status: "pending" },
-  { id: "3", memberID: "AMK-2024-0003", firstName: "Ana", lastName: "Jovanović", email: "ana@example.com", licensePlate: "NI 789-EF", package: "Moto", status: "zugang_aktiv" },
-  { id: "4", memberID: "AMK-2024-0004", firstName: "Jovana", lastName: "Stojanović", email: "jovana@example.com", licensePlate: "KG 321-GH", package: "Auto", status: "pending" },
+  { id: "1", memberID: "AMK-2024-0001", firstName: "Marko", lastName: "Petrović", email: "marko@example.com", licensePlate: "BG 123-AB", package: "Premium", status: "zugang_aktiv", isGraweCustomer: true, finalPrice: 143.1, basePrice: 159 },
+  { id: "2", memberID: "AMK-2024-0002", firstName: "Stefan", lastName: "Nikolić", email: "stefan@example.com", licensePlate: "NS 456-CD", package: "Auto", status: "pending", isGraweCustomer: false, finalPrice: 89, basePrice: 89 },
+  { id: "3", memberID: "AMK-2024-0003", firstName: "Ana", lastName: "Jovanović", email: "ana@example.com", licensePlate: "NI 789-EF", package: "Moto", status: "zugang_aktiv", isGraweCustomer: true, finalPrice: 35.1, basePrice: 39 },
 ];
+
+const DEMO_AGENTS: Agent[] = [
+  { id: "a1", name: "Nikola Đorđević", email: "nikola@amkb.rs", phone: "+381 60 123 456", region: "Beograd", commissionRate: 10, totalSales: 12, totalCommission: 890.4, status: "aktiv" },
+  { id: "a2", name: "Milan Stojanović", email: "milan@amkb.rs", phone: "+381 62 987 654", region: "Novi Sad", commissionRate: 10, totalSales: 7, totalCommission: 519.3, status: "aktiv" },
+];
+
+const DEMO_PARTNERS: ServicePartner[] = [
+  { id: "p1", name: "Auto-Hilfe Beograd", type: "Abschleppdienst", city: "Beograd", phone: "+381 11 555 0001", address: "Bulevar Oslobođenja 100", coverage: "Beograd + 50km", status: "aktiv" },
+  { id: "p2", name: "Werkstatt Petrović", type: "Werkstatt", city: "Novi Sad", phone: "+381 21 555 0002", address: "Cara Dušana 45", coverage: "Vojvodina", status: "aktiv" },
+  { id: "p3", name: "Pannenhilfe Niš", type: "Pannenhilfe", city: "Niš", phone: "+381 18 555 0003", address: "Obrenovićeva 12", coverage: "Niš + 30km", status: "aktiv" },
+];
+
+const SIDEBAR_ITEMS = [
+  { key: "users", icon: "👥", label: "Mitglieder" },
+  { key: "pending", icon: "⏳", label: "Ausstehend" },
+  { key: "grawe", icon: "🛡️", label: "GRAWE Kunden" },
+  { key: "agents", icon: "👔", label: "Vertriebsnetz" },
+  { key: "partners", icon: "🔧", label: "Dienstleister" },
+  { key: "stats", icon: "📊", label: "Statistiken" },
+];
+
+const PKG_COLOR: Record<string, string> = {
+  Premium: "#c5a059",
+  Auto: "#092e54",
+  Moto: "#555",
+};
+
+const PARTNER_TYPES = ["Abschleppdienst", "Werkstatt", "Pannenhilfe", "Reifenservice", "Karosserie", "Sonstiges"];
 
 export default function Admin() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [members, setMembers] = useState<Member[]>([]);
+  const [agents, setAgents] = useState<Agent[]>([]);
+  const [partners, setPartners] = useState<ServicePartner[]>([]);
   const [tab, setTab] = useState("users");
   const [error, setError] = useState("");
   const [isDemo, setIsDemo] = useState(false);
 
+  // Agent form
+  const [showAgentForm, setShowAgentForm] = useState(false);
+  const [agentForm, setAgentForm] = useState({ name: "", email: "", phone: "", region: "", commissionRate: 10 });
+
+  // Partner form
+  const [showPartnerForm, setShowPartnerForm] = useState(false);
+  const [partnerForm, setPartnerForm] = useState({ name: "", type: "Abschleppdienst", city: "", phone: "", address: "", coverage: "" });
+
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
       if (!isDemo) {
-        // Only allow real (non-anonymous) users — email/password login only
         const isRealAdmin = !!user && !user.isAnonymous;
         setLoggedIn(isRealAdmin);
-        if (isRealAdmin) loadUsers();
+        if (isRealAdmin) {
+          loadUsers();
+          loadAgents();
+          loadPartners();
+        }
       }
     });
     return () => unsub();
@@ -57,10 +127,44 @@ export default function Admin() {
           licensePlate: u.licensePlate || "",
           package: u.package || "",
           status: u.status || "",
+          isGraweCustomer: u.isGraweCustomer || false,
+          finalPrice: u.finalPrice,
+          basePrice: u.basePrice,
           createdAt: u.createdAt || "",
         });
       });
       setMembers(list);
+    });
+  };
+
+  const loadAgents = () => {
+    onSnapshot(collection(db, "agents"), (snap) => {
+      const list: Agent[] = [];
+      snap.forEach((d) => {
+        const a = d.data();
+        list.push({
+          id: d.id, name: a.name || "", email: a.email || "", phone: a.phone || "",
+          region: a.region || "", commissionRate: a.commissionRate || 10,
+          totalSales: a.totalSales || 0, totalCommission: a.totalCommission || 0,
+          status: a.status || "aktiv",
+        });
+      });
+      setAgents(list);
+    });
+  };
+
+  const loadPartners = () => {
+    onSnapshot(collection(db, "service_partners"), (snap) => {
+      const list: ServicePartner[] = [];
+      snap.forEach((d) => {
+        const p = d.data();
+        list.push({
+          id: d.id, name: p.name || "", type: p.type || "", city: p.city || "",
+          phone: p.phone || "", address: p.address || "", coverage: p.coverage || "",
+          status: p.status || "aktiv",
+        });
+      });
+      setPartners(list);
     });
   };
 
@@ -81,96 +185,101 @@ export default function Admin() {
       } else {
         setError(`Fehler: ${code || "Unbekannt"}`);
       }
-      console.error("Admin login error:", code, err);
     }
   };
 
   const enterDemo = () => {
     setIsDemo(true);
     setMembers(DEMO_MEMBERS);
+    setAgents(DEMO_AGENTS);
+    setPartners(DEMO_PARTNERS);
     setLoggedIn(true);
   };
 
   const activateUser = async (id: string) => {
-    if (isDemo) {
-      setMembers((prev) => prev.map((m) => m.id === id ? { ...m, status: "zugang_aktiv" } : m));
-      return;
-    }
-    if (confirm("Aktiviraj?")) {
-      await updateDoc(doc(db, "users", id), { status: "zugang_aktiv" });
-    }
+    if (isDemo) { setMembers((p) => p.map((m) => m.id === id ? { ...m, status: "zugang_aktiv" } : m)); return; }
+    if (confirm("Mitglied aktivieren?")) await updateDoc(doc(db, "users", id), { status: "zugang_aktiv" });
   };
 
   const deleteUser = async (id: string) => {
+    if (isDemo) { setMembers((p) => p.filter((m) => m.id !== id)); return; }
+    if (confirm("Mitglied löschen?")) await deleteDoc(doc(db, "users", id));
+  };
+
+  const addAgent = async () => {
+    if (!agentForm.name || !agentForm.email) return;
     if (isDemo) {
-      setMembers((prev) => prev.filter((m) => m.id !== id));
-      return;
+      setAgents((p) => [...p, { id: Date.now().toString(), ...agentForm, totalSales: 0, totalCommission: 0, status: "aktiv" }]);
+    } else {
+      await addDoc(collection(db, "agents"), { ...agentForm, totalSales: 0, totalCommission: 0, status: "aktiv", createdAt: serverTimestamp() });
     }
-    if (confirm("Obrisati?")) {
-      await deleteDoc(doc(db, "users", id));
+    setAgentForm({ name: "", email: "", phone: "", region: "", commissionRate: 10 });
+    setShowAgentForm(false);
+  };
+
+  const deleteAgent = async (id: string) => {
+    if (isDemo) { setAgents((p) => p.filter((a) => a.id !== id)); return; }
+    if (confirm("Agent löschen?")) await deleteDoc(doc(db, "agents", id));
+  };
+
+  const addPartner = async () => {
+    if (!partnerForm.name || !partnerForm.city) return;
+    if (isDemo) {
+      setPartners((p) => [...p, { id: Date.now().toString(), ...partnerForm, status: "aktiv" }]);
+    } else {
+      await addDoc(collection(db, "service_partners"), { ...partnerForm, status: "aktiv", createdAt: serverTimestamp() });
     }
+    setPartnerForm({ name: "", type: "Abschleppdienst", city: "", phone: "", address: "", coverage: "" });
+    setShowPartnerForm(false);
+  };
+
+  const deletePartner = async (id: string) => {
+    if (isDemo) { setPartners((p) => p.filter((x) => x.id !== id)); return; }
+    if (confirm("Partner löschen?")) await deleteDoc(doc(db, "service_partners", id));
   };
 
   const handleLogout = () => {
-    if (isDemo) {
-      setIsDemo(false);
-      setLoggedIn(false);
-      setMembers([]);
-      return;
-    }
+    if (isDemo) { setIsDemo(false); setLoggedIn(false); setMembers([]); setAgents([]); setPartners([]); return; }
     signOut(auth);
   };
 
   const activeCount = members.filter((m) => m.status === "zugang_aktiv").length;
   const pendingCount = members.filter((m) => m.status !== "zugang_aktiv").length;
+  const graweCount = members.filter((m) => m.isGraweCustomer).length;
+  const totalRevenue = members.filter((m) => m.status === "zugang_aktiv").reduce((s, m) => s + (m.finalPrice || 0), 0);
+  const totalCommission = agents.reduce((s, a) => s + a.totalCommission, 0);
+
+  const inp: React.CSSProperties = {
+    width: "100%", padding: "10px 12px", background: "#f8f9fa",
+    border: "1px solid #ddd", borderRadius: "6px", fontSize: "0.85rem",
+    outline: "none", boxSizing: "border-box", fontFamily: "Montserrat, sans-serif",
+  };
 
   if (!loggedIn) {
     return (
-      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: "16px" }}>
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>
         <div style={{
-          background: "rgba(255,255,255,0.05)",
-          border: "1px solid rgba(197,160,89,0.3)",
-          padding: "40px 35px",
-          borderRadius: "16px",
-          width: "360px",
-          textAlign: "center",
-          backdropFilter: "blur(10px)",
-          boxShadow: "0 20px 60px rgba(0,0,0,0.4)"
+          background: "rgba(255,255,255,0.05)", border: "1px solid rgba(197,160,89,0.3)",
+          padding: "40px 35px", borderRadius: "16px", width: "360px", textAlign: "center",
+          backdropFilter: "blur(10px)", boxShadow: "0 20px 60px rgba(0,0,0,0.4)",
         }}>
           <img src="/logo.png" alt="Logo" style={{ width: "70px", marginBottom: "15px", filter: "drop-shadow(0 0 10px rgba(197,160,89,0.4))" }} />
           <h2 style={{ color: "#c5a059", marginBottom: "4px", fontSize: "0.85rem", letterSpacing: "3px", fontFamily: "Syncopate, sans-serif" }}>AUTO MOTO KLUB BALKAN</h2>
           <p style={{ color: "rgba(255,255,255,0.4)", fontSize: "0.75rem", marginBottom: "28px", letterSpacing: "1px" }}>FOUNDER DASHBOARD</p>
-
-          <input
-            type="email"
-            placeholder="E-Mail"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+          <input type="email" placeholder="E-Mail" value={email} onChange={(e) => setEmail(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleLogin()}
-            style={{ width: "100%", padding: "13px 15px", marginBottom: "10px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(197,160,89,0.3)", borderRadius: "8px", color: "white", fontFamily: "Montserrat, sans-serif", fontSize: "0.9rem", outline: "none", boxSizing: "border-box" }}
-          />
-          <input
-            type="password"
-            placeholder="Passwort"
-            value={pass}
-            onChange={(e) => setPass(e.target.value)}
+            style={{ width: "100%", padding: "13px 15px", marginBottom: "10px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(197,160,89,0.3)", borderRadius: "8px", color: "white", fontFamily: "Montserrat, sans-serif", fontSize: "0.9rem", outline: "none", boxSizing: "border-box" }} />
+          <input type="password" placeholder="Passwort" value={pass} onChange={(e) => setPass(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleLogin()}
-            style={{ width: "100%", padding: "13px 15px", marginBottom: "6px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(197,160,89,0.3)", borderRadius: "8px", color: "white", fontFamily: "Montserrat, sans-serif", fontSize: "0.9rem", outline: "none", boxSizing: "border-box" }}
-          />
+            style={{ width: "100%", padding: "13px 15px", marginBottom: "6px", background: "rgba(255,255,255,0.08)", border: "1px solid rgba(197,160,89,0.3)", borderRadius: "8px", color: "white", fontFamily: "Montserrat, sans-serif", fontSize: "0.9rem", outline: "none", boxSizing: "border-box" }} />
           {error && <p style={{ color: "#e63946", fontSize: "0.8rem", marginBottom: "10px" }}>{error}</p>}
-
-          <button
-            onClick={handleLogin}
-            style={{ width: "100%", padding: "14px", background: "#c5a059", color: "#092e54", border: "none", borderRadius: "8px", fontWeight: "700", cursor: "pointer", fontFamily: "Montserrat, sans-serif", fontSize: "0.9rem", letterSpacing: "1px", marginTop: "8px", transition: "0.2s" }}
-          >
+          <button onClick={handleLogin}
+            style={{ width: "100%", padding: "14px", background: "#c5a059", color: "#092e54", border: "none", borderRadius: "8px", fontWeight: "700", cursor: "pointer", fontFamily: "Montserrat, sans-serif", fontSize: "0.9rem", letterSpacing: "1px", marginTop: "8px" }}>
             ANMELDEN
           </button>
-
           <div style={{ margin: "20px 0", borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: "16px" }}>
-            <button
-              onClick={enterDemo}
-              style={{ width: "100%", padding: "12px", background: "rgba(255,255,255,0.07)", color: "rgba(255,255,255,0.6)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: "8px", cursor: "pointer", fontFamily: "Montserrat, sans-serif", fontSize: "0.8rem" }}
-            >
+            <button onClick={enterDemo}
+              style={{ width: "100%", padding: "12px", background: "rgba(255,255,255,0.07)", color: "rgba(255,255,255,0.6)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: "8px", cursor: "pointer", fontFamily: "Montserrat, sans-serif", fontSize: "0.8rem" }}>
               Demo-Ansicht (ohne Firebase)
             </button>
           </div>
@@ -182,134 +291,416 @@ export default function Admin() {
   return (
     <div style={{ display: "flex", minHeight: "100vh", fontFamily: "'Montserrat', sans-serif", background: "#f0f2f5" }}>
       {/* Sidebar */}
-      <div style={{ width: "250px", background: "#092e54", color: "white", padding: "25px 20px", position: "fixed", height: "100vh", display: "flex", flexDirection: "column" }}>
-        <img src="/logo.png" alt="Logo" style={{ width: "55px", marginBottom: "12px", filter: "drop-shadow(0 0 8px rgba(197,160,89,0.4))" }} />
-        <h2 style={{ color: "#c5a059", marginBottom: "3px", fontSize: "0.7rem", letterSpacing: "2px", fontFamily: "Syncopate, sans-serif" }}>AUTO MOTO KLUB BALKAN</h2>
-        <p style={{ fontSize: "11px", opacity: 0.5, marginBottom: "25px", letterSpacing: "1px" }}>FOUNDER DASHBOARD</p>
+      <div style={{ width: "240px", background: "#092e54", color: "white", padding: "25px 16px", position: "fixed", height: "100vh", display: "flex", flexDirection: "column", overflowY: "auto" }}>
+        <img src="/logo.png" alt="Logo" style={{ width: "50px", marginBottom: "10px", filter: "drop-shadow(0 0 8px rgba(197,160,89,0.4))" }} />
+        <h2 style={{ color: "#c5a059", marginBottom: "2px", fontSize: "0.65rem", letterSpacing: "2px", fontFamily: "Syncopate, sans-serif" }}>AUTO MOTO KLUB BALKAN</h2>
+        <p style={{ fontSize: "10px", opacity: 0.5, marginBottom: "20px", letterSpacing: "1px" }}>FOUNDER DASHBOARD</p>
         {isDemo && (
-          <div style={{ background: "rgba(197,160,89,0.15)", border: "1px solid rgba(197,160,89,0.4)", borderRadius: "6px", padding: "8px 10px", fontSize: "11px", color: "#c5a059", marginBottom: "16px" }}>
+          <div style={{ background: "rgba(197,160,89,0.15)", border: "1px solid rgba(197,160,89,0.4)", borderRadius: "6px", padding: "7px 10px", fontSize: "10px", color: "#c5a059", marginBottom: "14px" }}>
             ⚠ Demo-Modus
           </div>
         )}
-        <hr style={{ opacity: 0.1, marginBottom: "20px" }} />
+        <hr style={{ opacity: 0.1, marginBottom: "16px" }} />
 
-        {[
-          { key: "users", icon: "👥", label: "Mitglieder" },
-          { key: "pending", icon: "⏳", label: "Ausstehend" },
-          { key: "stats", icon: "📊", label: "Statistiken" },
-        ].map((item) => (
-          <div
-            key={item.key}
-            onClick={() => setTab(item.key)}
-            style={{
-              padding: "13px 15px",
-              cursor: "pointer",
-              borderRadius: "8px",
-              marginBottom: "4px",
-              background: tab === item.key ? "rgba(197,160,89,0.15)" : "transparent",
-              borderLeft: tab === item.key ? "3px solid #c5a059" : "3px solid transparent",
-              color: tab === item.key ? "#c5a059" : "rgba(255,255,255,0.7)",
-              fontSize: "0.85rem",
-              transition: "0.2s",
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-            }}
-          >
+        {SIDEBAR_ITEMS.map((item) => (
+          <div key={item.key} onClick={() => setTab(item.key)} style={{
+            padding: "11px 14px", cursor: "pointer", borderRadius: "8px", marginBottom: "3px",
+            background: tab === item.key ? "rgba(197,160,89,0.15)" : "transparent",
+            borderLeft: tab === item.key ? "3px solid #c5a059" : "3px solid transparent",
+            color: tab === item.key ? "#c5a059" : "rgba(255,255,255,0.7)",
+            fontSize: "0.82rem", transition: "0.2s", display: "flex", alignItems: "center", gap: "9px",
+          }}>
             <span>{item.icon}</span> {item.label}
             {item.key === "pending" && pendingCount > 0 && (
-              <span style={{ marginLeft: "auto", background: "#800020", color: "white", borderRadius: "10px", padding: "2px 7px", fontSize: "10px", fontWeight: "bold" }}>{pendingCount}</span>
+              <span style={{ marginLeft: "auto", background: "#800020", color: "white", borderRadius: "10px", padding: "2px 6px", fontSize: "10px", fontWeight: "bold" }}>{pendingCount}</span>
+            )}
+            {item.key === "grawe" && graweCount > 0 && (
+              <span style={{ marginLeft: "auto", background: "#c5a059", color: "#092e54", borderRadius: "10px", padding: "2px 6px", fontSize: "10px", fontWeight: "bold" }}>{graweCount}</span>
             )}
           </div>
         ))}
 
-        <div style={{ marginTop: "auto" }}>
-          <div
-            onClick={handleLogout}
-            style={{ padding: "13px 15px", cursor: "pointer", color: "rgba(255,255,255,0.4)", fontSize: "0.85rem", display: "flex", gap: "10px", alignItems: "center" }}
-          >
+        <div style={{ marginTop: "auto", paddingTop: "16px", borderTop: "1px solid rgba(255,255,255,0.08)" }}>
+          <div onClick={handleLogout} style={{ padding: "11px 14px", cursor: "pointer", color: "rgba(255,255,255,0.4)", fontSize: "0.82rem", display: "flex", gap: "9px", alignItems: "center" }}>
             🚪 Abmelden
           </div>
         </div>
       </div>
 
       {/* Main Content */}
-      <div style={{ marginLeft: "250px", padding: "30px", width: "100%" }}>
+      <div style={{ marginLeft: "240px", padding: "28px", width: "100%", boxSizing: "border-box" }}>
 
-        {/* Stats Cards */}
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "16px", marginBottom: "28px" }}>
+        {/* Top Stats */}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "14px", marginBottom: "24px" }}>
           {[
             { label: "Gesamt", value: members.length, color: "#092e54", icon: "👥" },
             { label: "Aktiv", value: activeCount, color: "#27ae60", icon: "✅" },
             { label: "Ausstehend", value: pendingCount, color: "#800020", icon: "⏳" },
-            { label: "Premium", value: members.filter((m) => m.package === "Premium").length, color: "#c5a059", icon: "⭐" },
+            { label: "GRAWE", value: graweCount, color: "#c5a059", icon: "🛡️" },
+            { label: "Einnahmen", value: `${totalRevenue.toFixed(0)}€`, color: "#6a0dad", icon: "💰" },
           ].map((s) => (
-            <div key={s.label} style={{ background: "white", borderRadius: "12px", padding: "20px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)", borderLeft: `4px solid ${s.color}` }}>
-              <div style={{ fontSize: "1.8rem", marginBottom: "4px" }}>{s.icon}</div>
-              <div style={{ fontSize: "1.8rem", fontWeight: "700", color: s.color }}>{s.value}</div>
-              <div style={{ fontSize: "0.8rem", color: "#888", marginTop: "2px" }}>{s.label}</div>
+            <div key={s.label} style={{ background: "white", borderRadius: "12px", padding: "18px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)", borderLeft: `4px solid ${s.color}` }}>
+              <div style={{ fontSize: "1.5rem", marginBottom: "4px" }}>{s.icon}</div>
+              <div style={{ fontSize: "1.6rem", fontWeight: "700", color: s.color }}>{s.value}</div>
+              <div style={{ fontSize: "0.75rem", color: "#888", marginTop: "2px" }}>{s.label}</div>
             </div>
           ))}
         </div>
 
-        {/* Members Table */}
-        <div style={{ background: "white", borderRadius: "12px", padding: "24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
-            <h2 style={{ color: "#092e54", fontSize: "1.1rem", fontWeight: "700" }}>
-              {tab === "pending" ? "⏳ Ausstehende Mitglieder" : tab === "stats" ? "📊 Statistiken" : "👥 Alle Mitglieder"}
-            </h2>
-            <span style={{ fontSize: "0.8rem", color: "#888" }}>{members.length} Einträge</span>
-          </div>
-
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead>
-              <tr style={{ background: "#f8f9fa" }}>
-                {["Mitgl.-Nr.", "Name", "E-Mail", "Kennzeichen", "Paket", "Status", "Aktion"].map((h) => (
-                  <th key={h} style={{ padding: "12px 14px", borderBottom: "2px solid #eee", textAlign: "left", fontSize: "0.78rem", color: "#092e54", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.5px" }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {members
-                .filter((u) => tab === "pending" ? u.status !== "zugang_aktiv" : true)
-                .map((u) => {
-                  const isActive = u.status === "zugang_aktiv";
-                  const pkgColor = u.package === "Premium" ? "#c5a059" : u.package === "Auto" ? "#092e54" : "#555";
-                  return (
-                    <tr key={u.id} style={{ borderBottom: "1px solid #f0f0f0" }}>
-                      <td style={{ padding: "13px 14px", fontWeight: "700", fontSize: "0.82rem", color: "#092e54" }}>{u.memberID}</td>
-                      <td style={{ padding: "13px 14px", fontWeight: "600" }}>{u.firstName} {u.lastName}</td>
-                      <td style={{ padding: "13px 14px", fontSize: "0.85rem", color: "#555" }}>{u.email}</td>
-                      <td style={{ padding: "13px 14px", fontSize: "0.85rem", color: "#555" }}>{u.licensePlate || "—"}</td>
-                      <td style={{ padding: "13px 14px" }}>
-                        <span style={{ padding: "4px 10px", borderRadius: "4px", fontSize: "11px", fontWeight: "bold", background: pkgColor + "22", color: pkgColor }}>
-                          {u.package}
-                        </span>
-                      </td>
-                      <td style={{ padding: "13px 14px" }}>
-                        <span style={{ padding: "4px 10px", borderRadius: "20px", fontSize: "11px", fontWeight: "bold", background: isActive ? "#d4edda" : "#fff3cd", color: isActive ? "#155724" : "#856404" }}>
-                          {isActive ? "✓ AKTIV" : "⏳ WARTET"}
-                        </span>
-                      </td>
-                      <td style={{ padding: "13px 14px", display: "flex", gap: "6px" }}>
-                        {!isActive && (
-                          <button onClick={() => activateUser(u.id)} style={{ padding: "6px 12px", background: "#27ae60", color: "white", border: "none", borderRadius: "6px", fontWeight: "bold", cursor: "pointer", fontSize: "12px" }}>
-                            Aktivieren
+        {/* ── MEMBERS ── */}
+        {(tab === "users" || tab === "pending") && (
+          <div style={{ background: "white", borderRadius: "12px", padding: "24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
+              <h2 style={{ color: "#092e54", fontSize: "1rem", fontWeight: "700" }}>
+                {tab === "pending" ? "⏳ Ausstehende Mitglieder" : "👥 Alle Mitglieder"}
+              </h2>
+              <span style={{ fontSize: "0.8rem", color: "#888" }}>{members.filter((u) => tab === "pending" ? u.status !== "zugang_aktiv" : true).length} Einträge</span>
+            </div>
+            <div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                <thead>
+                  <tr style={{ background: "#f8f9fa" }}>
+                    {["Mitgl.-Nr.", "Name", "E-Mail", "Kennzeichen", "Paket", "GRAWE", "Preis", "Status", "Aktion"].map((h) => (
+                      <th key={h} style={{ padding: "11px 12px", borderBottom: "2px solid #eee", textAlign: "left", fontSize: "0.72rem", color: "#092e54", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.5px", whiteSpace: "nowrap" }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {members.filter((u) => tab === "pending" ? u.status !== "zugang_aktiv" : true).map((u) => {
+                    const isActive = u.status === "zugang_aktiv";
+                    return (
+                      <tr key={u.id} style={{ borderBottom: "1px solid #f0f0f0" }}>
+                        <td style={{ padding: "11px 12px", fontWeight: "700", fontSize: "0.8rem", color: "#092e54", whiteSpace: "nowrap" }}>{u.memberID}</td>
+                        <td style={{ padding: "11px 12px", fontWeight: "600", whiteSpace: "nowrap" }}>{u.firstName} {u.lastName}</td>
+                        <td style={{ padding: "11px 12px", fontSize: "0.82rem", color: "#555" }}>{u.email}</td>
+                        <td style={{ padding: "11px 12px", fontSize: "0.82rem", color: "#555", whiteSpace: "nowrap" }}>{u.licensePlate || "—"}</td>
+                        <td style={{ padding: "11px 12px" }}>
+                          <span style={{ padding: "3px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: "bold", background: (PKG_COLOR[u.package] || "#555") + "22", color: PKG_COLOR[u.package] || "#555" }}>
+                            {u.package}
+                          </span>
+                        </td>
+                        <td style={{ padding: "11px 12px", textAlign: "center" }}>
+                          {u.isGraweCustomer
+                            ? <span title="GRAWE Kunde" style={{ fontSize: "16px" }}>🛡️</span>
+                            : <span style={{ color: "#ddd", fontSize: "12px" }}>—</span>}
+                        </td>
+                        <td style={{ padding: "11px 12px", whiteSpace: "nowrap" }}>
+                          {u.finalPrice != null ? (
+                            <span style={{ fontWeight: "700", color: u.isGraweCustomer ? "#c5a059" : "#092e54", fontSize: "0.85rem" }}>
+                              {u.finalPrice}€
+                              {u.isGraweCustomer && <span style={{ fontSize: "10px", color: "#27ae60", marginLeft: "4px" }}>−10%</span>}
+                            </span>
+                          ) : "—"}
+                        </td>
+                        <td style={{ padding: "11px 12px" }}>
+                          <span style={{ padding: "3px 9px", borderRadius: "20px", fontSize: "11px", fontWeight: "bold", background: isActive ? "#d4edda" : "#fff3cd", color: isActive ? "#155724" : "#856404", whiteSpace: "nowrap" }}>
+                            {isActive ? "✓ AKTIV" : "⏳ WARTET"}
+                          </span>
+                        </td>
+                        <td style={{ padding: "11px 12px", display: "flex", gap: "5px" }}>
+                          {!isActive && (
+                            <button onClick={() => activateUser(u.id)} style={{ padding: "5px 10px", background: "#27ae60", color: "white", border: "none", borderRadius: "6px", fontWeight: "bold", cursor: "pointer", fontSize: "11px", whiteSpace: "nowrap" }}>
+                              Aktivieren
+                            </button>
+                          )}
+                          <button onClick={() => deleteUser(u.id)} style={{ padding: "5px 9px", background: "#800020", color: "white", border: "none", borderRadius: "6px", fontWeight: "bold", cursor: "pointer", fontSize: "11px" }}>
+                            ✕
                           </button>
-                        )}
-                        <button onClick={() => deleteUser(u.id)} style={{ padding: "6px 10px", background: "#800020", color: "white", border: "none", borderRadius: "6px", fontWeight: "bold", cursor: "pointer", fontSize: "12px" }}>
-                          ✕
-                        </button>
-                      </td>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+              {members.filter((u) => tab === "pending" ? u.status !== "zugang_aktiv" : true).length === 0 && (
+                <p style={{ textAlign: "center", color: "#aaa", marginTop: "30px", fontSize: "0.9rem" }}>Keine Einträge.</p>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ── GRAWE ── */}
+        {tab === "grawe" && (
+          <div style={{ background: "white", borderRadius: "12px", padding: "24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
+              <div>
+                <h2 style={{ color: "#092e54", fontSize: "1rem", fontWeight: "700", marginBottom: "4px" }}>🛡️ GRAWE Versicherungskunden</h2>
+                <p style={{ color: "#888", fontSize: "0.82rem" }}>Mitglieder mit 10% GRAWE-Rabatt — {graweCount} Kunden</p>
+              </div>
+              <div style={{ background: "rgba(197,160,89,0.1)", border: "1px solid rgba(197,160,89,0.4)", borderRadius: "10px", padding: "12px 20px", textAlign: "center" }}>
+                <div style={{ fontSize: "0.7rem", color: "#888", marginBottom: "2px" }}>Ersparnis gesamt</div>
+                <div style={{ fontSize: "1.4rem", fontWeight: "800", color: "#c5a059" }}>
+                  {members.filter(m => m.isGraweCustomer && m.basePrice && m.finalPrice)
+                    .reduce((s, m) => s + ((m.basePrice || 0) - (m.finalPrice || 0)), 0).toFixed(2)}€
+                </div>
+              </div>
+            </div>
+
+            {graweCount === 0 ? (
+              <div style={{ textAlign: "center", padding: "50px", color: "#aaa" }}>
+                <div style={{ fontSize: "3rem", marginBottom: "10px" }}>🛡️</div>
+                <p>Noch keine GRAWE-Kunden registriert.</p>
+              </div>
+            ) : (
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr style={{ background: "#fffbf0" }}>
+                      {["Mitgl.-Nr.", "Name", "E-Mail", "Paket", "Normalpreis", "GRAWE Preis", "Ersparnis", "Status"].map((h) => (
+                        <th key={h} style={{ padding: "11px 12px", borderBottom: "2px solid #f0e6c8", textAlign: "left", fontSize: "0.72rem", color: "#c5a059", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.5px" }}>{h}</th>
+                      ))}
                     </tr>
+                  </thead>
+                  <tbody>
+                    {members.filter(m => m.isGraweCustomer).map((u) => {
+                      const saved = ((u.basePrice || 0) - (u.finalPrice || 0)).toFixed(2);
+                      const isActive = u.status === "zugang_aktiv";
+                      return (
+                        <tr key={u.id} style={{ borderBottom: "1px solid #fdf6e3" }}>
+                          <td style={{ padding: "11px 12px", fontWeight: "700", fontSize: "0.8rem", color: "#092e54" }}>{u.memberID}</td>
+                          <td style={{ padding: "11px 12px", fontWeight: "600" }}>{u.firstName} {u.lastName}</td>
+                          <td style={{ padding: "11px 12px", fontSize: "0.82rem", color: "#555" }}>{u.email}</td>
+                          <td style={{ padding: "11px 12px" }}>
+                            <span style={{ padding: "3px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: "bold", background: (PKG_COLOR[u.package] || "#555") + "22", color: PKG_COLOR[u.package] || "#555" }}>
+                              {u.package}
+                            </span>
+                          </td>
+                          <td style={{ padding: "11px 12px", color: "#aaa", textDecoration: "line-through", fontSize: "0.85rem" }}>{u.basePrice}€</td>
+                          <td style={{ padding: "11px 12px", fontWeight: "800", color: "#c5a059", fontSize: "0.95rem" }}>{u.finalPrice}€</td>
+                          <td style={{ padding: "11px 12px" }}>
+                            <span style={{ color: "#27ae60", fontWeight: "700", fontSize: "0.85rem" }}>−{saved}€</span>
+                          </td>
+                          <td style={{ padding: "11px 12px" }}>
+                            <span style={{ padding: "3px 9px", borderRadius: "20px", fontSize: "11px", fontWeight: "bold", background: isActive ? "#d4edda" : "#fff3cd", color: isActive ? "#155724" : "#856404" }}>
+                              {isActive ? "✓ AKTIV" : "⏳ WARTET"}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── AGENTS / VERTRIEBSNETZ ── */}
+        {tab === "agents" && (
+          <div>
+            {/* Agent Stats */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "14px", marginBottom: "20px" }}>
+              {[
+                { label: "Agenten gesamt", value: agents.length, color: "#092e54", icon: "👔" },
+                { label: "Verkäufe gesamt", value: agents.reduce((s, a) => s + a.totalSales, 0), color: "#27ae60", icon: "📋" },
+                { label: "Provisionen gesamt", value: `${totalCommission.toFixed(2)}€`, color: "#c5a059", icon: "💰" },
+              ].map((s) => (
+                <div key={s.label} style={{ background: "white", borderRadius: "12px", padding: "18px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)", borderLeft: `4px solid ${s.color}` }}>
+                  <div style={{ fontSize: "1.4rem", marginBottom: "4px" }}>{s.icon}</div>
+                  <div style={{ fontSize: "1.5rem", fontWeight: "700", color: s.color }}>{s.value}</div>
+                  <div style={{ fontSize: "0.75rem", color: "#888" }}>{s.label}</div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ background: "white", borderRadius: "12px", padding: "24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
+                <div>
+                  <h2 style={{ color: "#092e54", fontSize: "1rem", fontWeight: "700", marginBottom: "4px" }}>👔 Vertriebsnetz — Agenten</h2>
+                  <p style={{ color: "#888", fontSize: "0.82rem" }}>Vertreter die Mitgliedschaften verkaufen</p>
+                </div>
+                <button onClick={() => setShowAgentForm(!showAgentForm)}
+                  style={{ padding: "10px 18px", background: "#092e54", color: "white", border: "none", borderRadius: "8px", fontWeight: "700", cursor: "pointer", fontSize: "0.83rem" }}>
+                  + Agent hinzufügen
+                </button>
+              </div>
+
+              {showAgentForm && (
+                <div style={{ background: "#f8f9fa", borderRadius: "10px", padding: "20px", marginBottom: "20px", border: "1px solid #e9ecef" }}>
+                  <h3 style={{ color: "#092e54", fontSize: "0.9rem", marginBottom: "14px", fontWeight: "700" }}>Neuer Agent</h3>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "10px" }}>
+                    <input style={inp} placeholder="Name *" value={agentForm.name} onChange={(e) => setAgentForm(p => ({ ...p, name: e.target.value }))} />
+                    <input style={inp} placeholder="E-Mail *" value={agentForm.email} onChange={(e) => setAgentForm(p => ({ ...p, email: e.target.value }))} />
+                    <input style={inp} placeholder="Telefon" value={agentForm.phone} onChange={(e) => setAgentForm(p => ({ ...p, phone: e.target.value }))} />
+                    <input style={inp} placeholder="Region / Stadt" value={agentForm.region} onChange={(e) => setAgentForm(p => ({ ...p, region: e.target.value }))} />
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "14px" }}>
+                    <label style={{ fontSize: "0.83rem", color: "#555", whiteSpace: "nowrap" }}>Provision (%):</label>
+                    <input style={{ ...inp, width: "80px" }} type="number" min="1" max="30" value={agentForm.commissionRate}
+                      onChange={(e) => setAgentForm(p => ({ ...p, commissionRate: Number(e.target.value) }))} />
+                  </div>
+                  <div style={{ display: "flex", gap: "8px" }}>
+                    <button onClick={addAgent} style={{ padding: "9px 20px", background: "#27ae60", color: "white", border: "none", borderRadius: "7px", fontWeight: "700", cursor: "pointer", fontSize: "0.83rem" }}>Speichern</button>
+                    <button onClick={() => setShowAgentForm(false)} style={{ padding: "9px 16px", background: "#eee", color: "#555", border: "none", borderRadius: "7px", cursor: "pointer", fontSize: "0.83rem" }}>Abbrechen</button>
+                  </div>
+                </div>
+              )}
+
+              {agents.length === 0 ? (
+                <div style={{ textAlign: "center", padding: "40px", color: "#aaa" }}>
+                  <div style={{ fontSize: "3rem", marginBottom: "10px" }}>👔</div>
+                  <p>Noch keine Agenten eingetragen.</p>
+                </div>
+              ) : (
+                <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                  <thead>
+                    <tr style={{ background: "#f8f9fa" }}>
+                      {["Name", "E-Mail", "Telefon", "Region", "Provision", "Verkäufe", "Provision €", "Aktion"].map((h) => (
+                        <th key={h} style={{ padding: "11px 12px", borderBottom: "2px solid #eee", textAlign: "left", fontSize: "0.72rem", color: "#092e54", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.5px" }}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {agents.map((a) => (
+                      <tr key={a.id} style={{ borderBottom: "1px solid #f0f0f0" }}>
+                        <td style={{ padding: "11px 12px", fontWeight: "700", fontSize: "0.85rem", color: "#092e54" }}>{a.name}</td>
+                        <td style={{ padding: "11px 12px", fontSize: "0.82rem", color: "#555" }}>{a.email}</td>
+                        <td style={{ padding: "11px 12px", fontSize: "0.82rem", color: "#555" }}>{a.phone || "—"}</td>
+                        <td style={{ padding: "11px 12px", fontSize: "0.82rem", color: "#555" }}>{a.region || "—"}</td>
+                        <td style={{ padding: "11px 12px" }}>
+                          <span style={{ background: "#e8f5e9", color: "#27ae60", padding: "3px 8px", borderRadius: "4px", fontWeight: "700", fontSize: "12px" }}>{a.commissionRate}%</span>
+                        </td>
+                        <td style={{ padding: "11px 12px", fontWeight: "700", color: "#092e54" }}>{a.totalSales}</td>
+                        <td style={{ padding: "11px 12px", fontWeight: "800", color: "#c5a059" }}>{a.totalCommission.toFixed(2)}€</td>
+                        <td style={{ padding: "11px 12px" }}>
+                          <button onClick={() => deleteAgent(a.id)} style={{ padding: "5px 9px", background: "#800020", color: "white", border: "none", borderRadius: "6px", fontWeight: "bold", cursor: "pointer", fontSize: "11px" }}>✕</button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* ── SERVICE PARTNERS / DIENSTLEISTER ── */}
+        {tab === "partners" && (
+          <div style={{ background: "white", borderRadius: "12px", padding: "24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
+              <div>
+                <h2 style={{ color: "#092e54", fontSize: "1rem", fontWeight: "700", marginBottom: "4px" }}>🔧 Dienstleistungspartner</h2>
+                <p style={{ color: "#888", fontSize: "0.82rem" }}>Abschleppdienste, Werkstätten, Pannenhilfe — {partners.length} Partner</p>
+              </div>
+              <button onClick={() => setShowPartnerForm(!showPartnerForm)}
+                style={{ padding: "10px 18px", background: "#092e54", color: "white", border: "none", borderRadius: "8px", fontWeight: "700", cursor: "pointer", fontSize: "0.83rem" }}>
+                + Partner hinzufügen
+              </button>
+            </div>
+
+            {showPartnerForm && (
+              <div style={{ background: "#f8f9fa", borderRadius: "10px", padding: "20px", marginBottom: "20px", border: "1px solid #e9ecef" }}>
+                <h3 style={{ color: "#092e54", fontSize: "0.9rem", marginBottom: "14px", fontWeight: "700" }}>Neuer Dienstleister</h3>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "10px" }}>
+                  <input style={inp} placeholder="Name des Unternehmens *" value={partnerForm.name} onChange={(e) => setPartnerForm(p => ({ ...p, name: e.target.value }))} />
+                  <select style={inp} value={partnerForm.type} onChange={(e) => setPartnerForm(p => ({ ...p, type: e.target.value }))}>
+                    {PARTNER_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                  </select>
+                  <input style={inp} placeholder="Stadt *" value={partnerForm.city} onChange={(e) => setPartnerForm(p => ({ ...p, city: e.target.value }))} />
+                  <input style={inp} placeholder="Telefon" value={partnerForm.phone} onChange={(e) => setPartnerForm(p => ({ ...p, phone: e.target.value }))} />
+                  <input style={inp} placeholder="Adresse" value={partnerForm.address} onChange={(e) => setPartnerForm(p => ({ ...p, address: e.target.value }))} />
+                  <input style={inp} placeholder="Abdeckungsgebiet (z.B. Beograd + 50km)" value={partnerForm.coverage} onChange={(e) => setPartnerForm(p => ({ ...p, coverage: e.target.value }))} />
+                </div>
+                <div style={{ display: "flex", gap: "8px" }}>
+                  <button onClick={addPartner} style={{ padding: "9px 20px", background: "#27ae60", color: "white", border: "none", borderRadius: "7px", fontWeight: "700", cursor: "pointer", fontSize: "0.83rem" }}>Speichern</button>
+                  <button onClick={() => setShowPartnerForm(false)} style={{ padding: "9px 16px", background: "#eee", color: "#555", border: "none", borderRadius: "7px", cursor: "pointer", fontSize: "0.83rem" }}>Abbrechen</button>
+                </div>
+              </div>
+            )}
+
+            {partners.length === 0 ? (
+              <div style={{ textAlign: "center", padding: "40px", color: "#aaa" }}>
+                <div style={{ fontSize: "3rem", marginBottom: "10px" }}>🔧</div>
+                <p>Noch keine Dienstleister eingetragen.</p>
+              </div>
+            ) : (
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "14px" }}>
+                {partners.map((p) => {
+                  const typeColor: Record<string, string> = {
+                    Abschleppdienst: "#800020", Werkstatt: "#092e54", Pannenhilfe: "#e67e22",
+                    Reifenservice: "#27ae60", Karosserie: "#6a0dad", Sonstiges: "#555"
+                  };
+                  const color = typeColor[p.type] || "#555";
+                  return (
+                    <div key={p.id} style={{ border: "1px solid #eee", borderRadius: "10px", padding: "18px", position: "relative", borderTop: `3px solid ${color}` }}>
+                      <button onClick={() => deletePartner(p.id)}
+                        style={{ position: "absolute", top: "12px", right: "12px", padding: "3px 8px", background: "#800020", color: "white", border: "none", borderRadius: "5px", cursor: "pointer", fontSize: "11px" }}>✕</button>
+                      <div style={{ marginBottom: "6px" }}>
+                        <span style={{ background: color + "18", color: color, padding: "3px 8px", borderRadius: "4px", fontSize: "10px", fontWeight: "700", textTransform: "uppercase" }}>{p.type}</span>
+                      </div>
+                      <h3 style={{ color: "#092e54", fontSize: "0.95rem", fontWeight: "700", margin: "8px 0 6px" }}>{p.name}</h3>
+                      <div style={{ fontSize: "0.82rem", color: "#555", lineHeight: 1.7 }}>
+                        {p.city && <div>📍 {p.city}{p.address ? ` — ${p.address}` : ""}</div>}
+                        {p.phone && <div>📞 {p.phone}</div>}
+                        {p.coverage && <div>🗺️ {p.coverage}</div>}
+                      </div>
+                      <div style={{ marginTop: "10px" }}>
+                        <span style={{ background: "#d4edda", color: "#155724", padding: "3px 8px", borderRadius: "20px", fontSize: "11px", fontWeight: "bold" }}>● AKTIV</span>
+                      </div>
+                    </div>
                   );
                 })}
-            </tbody>
-          </table>
-          {members.filter((u) => tab === "pending" ? u.status !== "zugang_aktiv" : true).length === 0 && (
-            <p style={{ textAlign: "center", color: "#aaa", marginTop: "30px", fontSize: "0.9rem" }}>Keine Einträge.</p>
-          )}
-        </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── STATS ── */}
+        {tab === "stats" && (
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+            <div style={{ background: "white", borderRadius: "12px", padding: "24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+              <h3 style={{ color: "#092e54", fontSize: "0.95rem", fontWeight: "700", marginBottom: "18px" }}>📦 Pakete</h3>
+              {["Premium", "Auto", "Moto"].map((pkg) => {
+                const count = members.filter(m => m.package === pkg).length;
+                const pct = members.length ? Math.round(count / members.length * 100) : 0;
+                return (
+                  <div key={pkg} style={{ marginBottom: "14px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.83rem", marginBottom: "5px" }}>
+                      <span style={{ fontWeight: "600" }}>{pkg}</span>
+                      <span style={{ color: "#888" }}>{count} ({pct}%)</span>
+                    </div>
+                    <div style={{ background: "#f0f0f0", borderRadius: "4px", height: "8px" }}>
+                      <div style={{ background: PKG_COLOR[pkg] || "#555", width: `${pct}%`, height: "8px", borderRadius: "4px", transition: "width 0.5s" }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div style={{ background: "white", borderRadius: "12px", padding: "24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+              <h3 style={{ color: "#092e54", fontSize: "0.95rem", fontWeight: "700", marginBottom: "18px" }}>💰 Einnahmen & GRAWE</h3>
+              {[
+                { label: "Gesamteinnahmen", value: `${totalRevenue.toFixed(2)}€`, color: "#27ae60" },
+                { label: "GRAWE-Kunden", value: `${graweCount} (${members.length ? Math.round(graweCount / members.length * 100) : 0}%)`, color: "#c5a059" },
+                { label: "GRAWE Ersparnis gesamt", value: `${members.filter(m => m.isGraweCustomer && m.basePrice && m.finalPrice).reduce((s, m) => s + ((m.basePrice || 0) - (m.finalPrice || 0)), 0).toFixed(2)}€`, color: "#e67e22" },
+                { label: "Ø Preis pro Mitglied", value: members.length ? `${(totalRevenue / members.length).toFixed(2)}€` : "—", color: "#092e54" },
+              ].map((row) => (
+                <div key={row.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", borderBottom: "1px solid #f5f5f5" }}>
+                  <span style={{ fontSize: "0.83rem", color: "#555" }}>{row.label}</span>
+                  <span style={{ fontWeight: "700", color: row.color, fontSize: "0.95rem" }}>{row.value}</span>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ background: "white", borderRadius: "12px", padding: "24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)", gridColumn: "1 / -1" }}>
+              <h3 style={{ color: "#092e54", fontSize: "0.95rem", fontWeight: "700", marginBottom: "18px" }}>🔧 Netzwerk-Übersicht</h3>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "14px" }}>
+                {[
+                  { label: "Dienstleister gesamt", value: partners.length, icon: "🔧" },
+                  { label: "Abschleppdienste", value: partners.filter(p => p.type === "Abschleppdienst").length, icon: "🚛" },
+                  { label: "Werkstätten", value: partners.filter(p => p.type === "Werkstatt").length, icon: "🛠️" },
+                  { label: "Agenten", value: agents.length, icon: "👔" },
+                ].map((s) => (
+                  <div key={s.label} style={{ background: "#f8f9fa", borderRadius: "10px", padding: "16px", textAlign: "center" }}>
+                    <div style={{ fontSize: "1.8rem", marginBottom: "6px" }}>{s.icon}</div>
+                    <div style={{ fontSize: "1.6rem", fontWeight: "700", color: "#092e54" }}>{s.value}</div>
+                    <div style={{ fontSize: "0.72rem", color: "#888", marginTop: "2px" }}>{s.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
