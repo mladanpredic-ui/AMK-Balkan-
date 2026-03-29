@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import { txt } from "@/lib/translations";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -118,7 +118,9 @@ export const DEFAULT_PARTNERS: PartnerCard[] = [
 ];
 
 export default function Home() {
-  const [lang, setLang] = useState("sr");
+  const search = useSearch();
+  const urlLang = new URLSearchParams(search).get("lang") || "sr";
+  const [lang, setLang] = useState(urlLang);
   const [, navigate] = useLocation();
   const [partners, setPartners] = useState<PartnerCard[]>(DEFAULT_PARTNERS);
 
@@ -169,7 +171,10 @@ export default function Home() {
               onClick={() => navigate(`/prijava?lang=${lang}`)}
             >
               <span className="header-login-icon">🔑</span>
-              <span className="header-login-label">{t.login}</span>
+              <span className="header-login-label">
+                <span style={{ display: "block", fontSize: "0.6rem", opacity: 0.7, letterSpacing: "0.5px", fontWeight: 400 }}>{t.loginSub}</span>
+                {t.login}
+              </span>
             </button>
           </div>
 
@@ -224,27 +229,27 @@ export default function Home() {
 
       {/* PORTALS */}
       <section className="portals-section">
-        <h3 className="portals-title">Portali / Portale</h3>
+        <h3 className="portals-title">{t.portalTitle}</h3>
         <div className="portals-grid">
 
           <button className="portal-card" onClick={() => navigate("/partner")}>
             <span className="portal-icon">🔧</span>
-            <strong className="portal-name">Servicepartner</strong>
-            <span className="portal-sub">Dienstleister-Portal</span>
+            <strong className="portal-name">{t.portalPartnerName}</strong>
+            <span className="portal-sub">{t.portalPartnerSub}</span>
             <span className="portal-arrow">→</span>
           </button>
 
           <button className="portal-card" onClick={() => navigate("/pomocnaputu")}>
             <span className="portal-icon">🚗</span>
-            <strong className="portal-name">Pannendienst</strong>
-            <span className="portal-sub">Fahrer-Portal</span>
+            <strong className="portal-name">{t.portalDriverName}</strong>
+            <span className="portal-sub">{t.portalDriverSub}</span>
             <span className="portal-arrow">→</span>
           </button>
 
           <button className="portal-card" onClick={() => navigate("/agenten")}>
             <span className="portal-icon">👔</span>
-            <strong className="portal-name">Vertriebsnetz</strong>
-            <span className="portal-sub">Agenten-Portal</span>
+            <strong className="portal-name">{t.portalAgentName}</strong>
+            <span className="portal-sub">{t.portalAgentSub}</span>
             <span className="portal-arrow">→</span>
           </button>
 
