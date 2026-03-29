@@ -1,78 +1,164 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400">
-  <rect width="400" height="400" fill="#092e54"/>
-  <!-- Horizontal traces -->
-  <line x1="0" y1="50" x2="150" y2="50" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="200" y1="50" x2="400" y2="50" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="0" y1="100" x2="400" y2="100" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="50" y1="150" x2="300" y2="150" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="0" y1="200" x2="100" y2="200" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="150" y1="200" x2="400" y2="200" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="0" y1="250" x2="400" y2="250" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="100" y1="300" x2="350" y2="300" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="0" y1="350" x2="200" y2="350" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="300" y1="350" x2="400" y2="350" stroke="#1a4a7a" stroke-width="1.2"/>
-  <!-- Vertical traces -->
-  <line x1="50" y1="0" x2="50" y2="150" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="50" y1="200" x2="50" y2="400" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="100" y1="0" x2="100" y2="400" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="150" y1="50" x2="150" y2="200" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="150" y1="250" x2="150" y2="400" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="200" y1="0" x2="200" y2="100" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="200" y1="150" x2="200" y2="400" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="250" y1="0" x2="250" y2="400" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="300" y1="0" x2="300" y2="300" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="300" y1="350" x2="300" y2="400" stroke="#1a4a7a" stroke-width="1.2"/>
-  <line x1="350" y1="0" x2="350" y2="400" stroke="#1a4a7a" stroke-width="1.2"/>
-  <!-- Component outlines -->
-  <rect x="60" y="110" width="30" height="18" fill="none" stroke="#1d5590" stroke-width="1"/>
-  <rect x="210" y="60" width="24" height="14" fill="none" stroke="#1d5590" stroke-width="1"/>
-  <rect x="160" y="260" width="36" height="20" fill="none" stroke="#1d5590" stroke-width="1"/>
-  <rect x="310" y="160" width="28" height="16" fill="none" stroke="#1d5590" stroke-width="1"/>
-  <!-- Pads / nodes -->
-  <circle cx="50" cy="50" r="4" fill="#1e5c99"/>
-  <circle cx="100" cy="50" r="4" fill="#1e5c99"/>
-  <circle cx="200" cy="50" r="3" fill="#1a4a7a"/>
-  <circle cx="250" cy="50" r="4" fill="#1e5c99"/>
-  <circle cx="350" cy="50" r="3" fill="#1a4a7a"/>
-  <circle cx="50" cy="100" r="4" fill="#1e5c99"/>
-  <circle cx="100" cy="100" r="4" fill="#1e5c99"/>
-  <circle cx="150" cy="100" r="3" fill="#1a4a7a"/>
-  <circle cx="200" cy="100" r="4" fill="#1e5c99"/>
-  <circle cx="250" cy="100" r="4" fill="#1e5c99"/>
-  <circle cx="300" cy="100" r="3" fill="#1a4a7a"/>
-  <circle cx="350" cy="100" r="4" fill="#1e5c99"/>
-  <circle cx="50" cy="150" r="3" fill="#1a4a7a"/>
-  <circle cx="150" cy="150" r="4" fill="#1e5c99"/>
-  <circle cx="200" cy="150" r="4" fill="#1e5c99"/>
-  <circle cx="250" cy="150" r="3" fill="#1a4a7a"/>
-  <circle cx="300" cy="150" r="4" fill="#1e5c99"/>
-  <circle cx="100" cy="200" r="4" fill="#1e5c99"/>
-  <circle cx="150" cy="200" r="3" fill="#1a4a7a"/>
-  <circle cx="200" cy="200" r="4" fill="#1e5c99"/>
-  <circle cx="250" cy="200" r="4" fill="#1e5c99"/>
-  <circle cx="350" cy="200" r="3" fill="#1a4a7a"/>
-  <circle cx="50" cy="250" r="4" fill="#1e5c99"/>
-  <circle cx="100" cy="250" r="3" fill="#1a4a7a"/>
-  <circle cx="150" cy="250" r="4" fill="#1e5c99"/>
-  <circle cx="200" cy="250" r="4" fill="#1e5c99"/>
-  <circle cx="250" cy="250" r="3" fill="#1a4a7a"/>
-  <circle cx="300" cy="250" r="4" fill="#1e5c99"/>
-  <circle cx="350" cy="250" r="4" fill="#1e5c99"/>
-  <circle cx="100" cy="300" r="4" fill="#1e5c99"/>
-  <circle cx="200" cy="300" r="3" fill="#1a4a7a"/>
-  <circle cx="250" cy="300" r="4" fill="#1e5c99"/>
-  <circle cx="300" cy="300" r="4" fill="#1e5c99"/>
-  <circle cx="350" cy="300" r="3" fill="#1a4a7a"/>
-  <circle cx="50" cy="350" r="3" fill="#1a4a7a"/>
-  <circle cx="100" cy="350" r="4" fill="#1e5c99"/>
-  <circle cx="200" cy="350" r="4" fill="#1e5c99"/>
-  <circle cx="300" cy="350" r="3" fill="#1a4a7a"/>
-  <circle cx="350" cy="350" r="4" fill="#1e5c99"/>
-  <!-- Glowing accent dots (signal lights) -->
-  <circle cx="50" cy="100" r="2" fill="#4fc3f7" opacity="0.7"/>
-  <circle cx="250" cy="200" r="2" fill="#4fc3f7" opacity="0.5"/>
-  <circle cx="150" cy="300" r="2" fill="#c5a059" opacity="0.6"/>
-  <circle cx="300" cy="50" r="2" fill="#4fc3f7" opacity="0.6"/>
-  <circle cx="100" cy="250" r="2" fill="#c5a059" opacity="0.5"/>
-  <circle cx="350" cy="350" r="2" fill="#4fc3f7" opacity="0.7"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600">
+
+  <!-- === HORIZONTAL TRACE BUSES === -->
+  <!-- Bus H1: y=80 -->
+  <line x1="0" y1="80" x2="140" y2="80" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+  <line x1="200" y1="80" x2="380" y2="80" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+  <line x1="440" y1="80" x2="600" y2="80" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+  <!-- Bus H2: y=200 -->
+  <line x1="0" y1="200" x2="600" y2="200" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+  <!-- Bus H3: y=320 -->
+  <line x1="0" y1="320" x2="220" y2="320" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+  <line x1="280" y1="320" x2="600" y2="320" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+  <!-- Bus H4: y=440 -->
+  <line x1="0" y1="440" x2="100" y2="440" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+  <line x1="160" y1="440" x2="440" y2="440" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+  <line x1="500" y1="440" x2="600" y2="440" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+
+  <!-- === VERTICAL TRACE COLUMNS === -->
+  <!-- Col V1: x=80 -->
+  <line x1="80" y1="0" x2="80" y2="200" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+  <line x1="80" y1="320" x2="80" y2="440" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+  <line x1="80" y1="500" x2="80" y2="600" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+  <!-- Col V2: x=200 -->
+  <line x1="200" y1="80" x2="200" y2="600" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+  <!-- Col V3: x=380 -->
+  <line x1="380" y1="0" x2="380" y2="200" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+  <line x1="380" y1="320" x2="380" y2="600" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+  <!-- Col V4: x=500 -->
+  <line x1="500" y1="200" x2="500" y2="440" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+  <line x1="500" y1="500" x2="500" y2="600" stroke="#1e5c8a" stroke-width="1.5" opacity="0.55"/>
+
+  <!-- === L-SHAPED BRANCH TRACES === -->
+  <!-- Branch: (80,200) → right → (140,200) → down → (140,320) -->
+  <polyline points="80,200 140,200 140,320" fill="none" stroke="#1e5c8a" stroke-width="1.2" opacity="0.45"/>
+  <!-- Branch: (200,320) → right → (280,320) (gap connector) -->
+  <line x1="200" y1="320" x2="280" y2="320" stroke="#1e5c8a" stroke-width="1.2" opacity="0.45"/>
+  <!-- Branch: (380,200) → right → (500,200) already a bus -->
+  <!-- Branch: (300,200) → down → (300,320) → right → (380,320) -->
+  <polyline points="300,200 300,320 380,320" fill="none" stroke="#1e5c8a" stroke-width="1.2" opacity="0.45"/>
+  <!-- Branch: (80,440) → down → (80,500) → right → (200,500) -->
+  <polyline points="80,440 80,500 200,500" fill="none" stroke="#1e5c8a" stroke-width="1.2" opacity="0.45"/>
+  <!-- Branch: (500,440) → right → (560,440) → down → (560,600) -->
+  <polyline points="500,440 560,440 560,600" fill="none" stroke="#1e5c8a" stroke-width="1.2" opacity="0.45"/>
+  <!-- Branch: (380,80) → down → (380,140) → right → (500,140) → down → (500,200) -->
+  <polyline points="380,80 380,140 500,140 500,200" fill="none" stroke="#1e5c8a" stroke-width="1.2" opacity="0.45"/>
+  <!-- Branch: (200,440) → down → (200,520) → right → (380,520) → up → (380,440) -->
+  <polyline points="200,500 200,520 380,520 380,440" fill="none" stroke="#1e5c8a" stroke-width="1.2" opacity="0.45"/>
+  <!-- Short stubs -->
+  <line x1="80" y1="80" x2="80" y2="140" stroke="#1e5c8a" stroke-width="1.2" opacity="0.45"/>
+  <line x1="80" y1="140" x2="200" y2="140" stroke="#1e5c8a" stroke-width="1.2" opacity="0.45"/>
+  <line x1="440" y1="320" x2="440" y2="440" stroke="#1e5c8a" stroke-width="1.2" opacity="0.45"/>
+  <line x1="560" y1="200" x2="560" y2="320" stroke="#1e5c8a" stroke-width="1.2" opacity="0.45"/>
+  <line x1="500" y1="320" x2="560" y2="320" stroke="#1e5c8a" stroke-width="1.2" opacity="0.45"/>
+
+  <!-- === IC CHIP OUTLINE (center) === -->
+  <rect x="242" y="222" width="116" height="76" rx="3" fill="none" stroke="#1e6090" stroke-width="1.2" opacity="0.5"/>
+  <!-- IC pin stubs left -->
+  <line x1="230" y1="236" x2="242" y2="236" stroke="#1e5c8a" stroke-width="1.2" opacity="0.5"/>
+  <line x1="230" y1="252" x2="242" y2="252" stroke="#1e5c8a" stroke-width="1.2" opacity="0.5"/>
+  <line x1="230" y1="268" x2="242" y2="268" stroke="#1e5c8a" stroke-width="1.2" opacity="0.5"/>
+  <line x1="230" y1="284" x2="242" y2="284" stroke="#1e5c8a" stroke-width="1.2" opacity="0.5"/>
+  <!-- IC pin stubs right -->
+  <line x1="358" y1="236" x2="370" y2="236" stroke="#1e5c8a" stroke-width="1.2" opacity="0.5"/>
+  <line x1="358" y1="252" x2="370" y2="252" stroke="#1e5c8a" stroke-width="1.2" opacity="0.5"/>
+  <line x1="358" y1="268" x2="370" y2="268" stroke="#1e5c8a" stroke-width="1.2" opacity="0.5"/>
+  <line x1="358" y1="284" x2="370" y2="284" stroke="#1e5c8a" stroke-width="1.2" opacity="0.5"/>
+  <!-- IC pin stubs top -->
+  <line x1="268" y1="210" x2="268" y2="222" stroke="#1e5c8a" stroke-width="1.2" opacity="0.5"/>
+  <line x1="300" y1="210" x2="300" y2="222" stroke="#1e5c8a" stroke-width="1.2" opacity="0.5"/>
+  <line x1="332" y1="210" x2="332" y2="222" stroke="#1e5c8a" stroke-width="1.2" opacity="0.5"/>
+  <!-- IC pin stubs bottom -->
+  <line x1="268" y1="298" x2="268" y2="310" stroke="#1e5c8a" stroke-width="1.2" opacity="0.5"/>
+  <line x1="300" y1="298" x2="300" y2="310" stroke="#1e5c8a" stroke-width="1.2" opacity="0.5"/>
+  <line x1="332" y1="298" x2="332" y2="310" stroke="#1e5c8a" stroke-width="1.2" opacity="0.5"/>
+  <!-- IC notch marker -->
+  <path d="M 300,222 A 6,6 0 0,1 312,222" fill="none" stroke="#1e6090" stroke-width="1" opacity="0.5"/>
+
+  <!-- === SMALL COMPONENTS (resistors / capacitors) === -->
+  <!-- Resistor R1 -->
+  <rect x="112" y="76" width="28" height="8" rx="2" fill="none" stroke="#1a5070" stroke-width="1" opacity="0.45"/>
+  <line x1="100" y1="80" x2="112" y2="80" stroke="#1e5c8a" stroke-width="1" opacity="0.4"/>
+  <line x1="140" y1="80" x2="152" y2="80" stroke="#1e5c8a" stroke-width="1" opacity="0.4"/>
+  <!-- Capacitor C1 -->
+  <line x1="390" y1="316" x2="390" y2="324" stroke="#1e5c8a" stroke-width="3" opacity="0.4"/>
+  <line x1="394" y1="316" x2="394" y2="324" stroke="#1e5c8a" stroke-width="3" opacity="0.4"/>
+  <!-- Resistor R2 -->
+  <rect x="472" y="196" width="28" height="8" rx="2" fill="none" stroke="#1a5070" stroke-width="1" opacity="0.45"/>
+  <!-- Capacitor C2 -->
+  <line x1="196" y1="430" x2="196" y2="450" stroke="#1e5c8a" stroke-width="3" opacity="0.4"/>
+  <line x1="204" y1="430" x2="204" y2="450" stroke="#1e5c8a" stroke-width="3" opacity="0.4"/>
+
+  <!-- === VIAS (concentric circles at intersections) === -->
+  <!-- Primary vias - blue -->
+  <circle cx="200" cy="80" r="6" fill="none" stroke="#2472a4" stroke-width="1.5" opacity="0.65"/>
+  <circle cx="200" cy="80" r="2.5" fill="#2472a4" opacity="0.7"/>
+  <circle cx="80" cy="200" r="6" fill="none" stroke="#2472a4" stroke-width="1.5" opacity="0.65"/>
+  <circle cx="80" cy="200" r="2.5" fill="#2472a4" opacity="0.7"/>
+  <circle cx="200" cy="200" r="6" fill="none" stroke="#2472a4" stroke-width="1.5" opacity="0.65"/>
+  <circle cx="200" cy="200" r="2.5" fill="#2472a4" opacity="0.7"/>
+  <circle cx="380" cy="200" r="6" fill="none" stroke="#2472a4" stroke-width="1.5" opacity="0.65"/>
+  <circle cx="380" cy="200" r="2.5" fill="#2472a4" opacity="0.7"/>
+  <circle cx="500" cy="200" r="6" fill="none" stroke="#2472a4" stroke-width="1.5" opacity="0.65"/>
+  <circle cx="500" cy="200" r="2.5" fill="#2472a4" opacity="0.7"/>
+  <circle cx="200" cy="320" r="6" fill="none" stroke="#2472a4" stroke-width="1.5" opacity="0.65"/>
+  <circle cx="200" cy="320" r="2.5" fill="#2472a4" opacity="0.7"/>
+  <circle cx="380" cy="320" r="6" fill="none" stroke="#2472a4" stroke-width="1.5" opacity="0.65"/>
+  <circle cx="380" cy="320" r="2.5" fill="#2472a4" opacity="0.7"/>
+  <circle cx="80" cy="440" r="6" fill="none" stroke="#2472a4" stroke-width="1.5" opacity="0.65"/>
+  <circle cx="80" cy="440" r="2.5" fill="#2472a4" opacity="0.7"/>
+  <circle cx="200" cy="440" r="6" fill="none" stroke="#2472a4" stroke-width="1.5" opacity="0.65"/>
+  <circle cx="200" cy="440" r="2.5" fill="#2472a4" opacity="0.7"/>
+  <circle cx="440" cy="440" r="6" fill="none" stroke="#2472a4" stroke-width="1.5" opacity="0.65"/>
+  <circle cx="440" cy="440" r="2.5" fill="#2472a4" opacity="0.7"/>
+  <circle cx="500" cy="440" r="6" fill="none" stroke="#2472a4" stroke-width="1.5" opacity="0.65"/>
+  <circle cx="500" cy="440" r="2.5" fill="#2472a4" opacity="0.7"/>
+  <circle cx="300" cy="200" r="5" fill="none" stroke="#2472a4" stroke-width="1.2" opacity="0.55"/>
+  <circle cx="300" cy="200" r="2" fill="#2472a4" opacity="0.65"/>
+  <circle cx="140" cy="320" r="5" fill="none" stroke="#2472a4" stroke-width="1.2" opacity="0.55"/>
+  <circle cx="140" cy="320" r="2" fill="#2472a4" opacity="0.65"/>
+  <circle cx="300" cy="320" r="5" fill="none" stroke="#2472a4" stroke-width="1.2" opacity="0.55"/>
+  <circle cx="300" cy="320" r="2" fill="#2472a4" opacity="0.65"/>
+  <circle cx="380" cy="80" r="5" fill="none" stroke="#2472a4" stroke-width="1.2" opacity="0.55"/>
+  <circle cx="380" cy="80" r="2" fill="#2472a4" opacity="0.65"/>
+  <circle cx="500" cy="140" r="5" fill="none" stroke="#2472a4" stroke-width="1.2" opacity="0.55"/>
+  <circle cx="500" cy="140" r="2" fill="#2472a4" opacity="0.65"/>
+  <circle cx="560" cy="320" r="5" fill="none" stroke="#2472a4" stroke-width="1.2" opacity="0.55"/>
+  <circle cx="560" cy="320" r="2" fill="#2472a4" opacity="0.65"/>
+
+  <!-- === GOLD PADS (signal connection points) === -->
+  <rect x="74" y="74" width="12" height="12" rx="2" fill="none" stroke="#c5a059" stroke-width="1.2" opacity="0.5"/>
+  <rect x="74" y="314" width="12" height="12" rx="2" fill="none" stroke="#c5a059" stroke-width="1.2" opacity="0.5"/>
+  <rect x="374" y="434" width="12" height="12" rx="2" fill="none" stroke="#c5a059" stroke-width="1.2" opacity="0.5"/>
+  <rect x="494" y="434" width="12" height="12" rx="2" fill="none" stroke="#c5a059" stroke-width="1.2" opacity="0.5"/>
+  <rect x="194" y="74" width="12" height="12" rx="2" fill="none" stroke="#c5a059" stroke-width="1.2" opacity="0.5"/>
+  <rect x="374" y="194" width="12" height="12" rx="2" fill="none" stroke="#c5a059" stroke-width="1.2" opacity="0.5"/>
+
+  <!-- === GLOWING SIGNAL NODES === -->
+  <!-- Bright blue nodes (data flow indicators) -->
+  <circle cx="200" cy="80" r="3.5" fill="#4fc3f7" opacity="0.85"/>
+  <circle cx="200" cy="80" r="7" fill="#4fc3f7" opacity="0.12"/>
+  <circle cx="80" cy="200" r="3.5" fill="#4fc3f7" opacity="0.85"/>
+  <circle cx="80" cy="200" r="7" fill="#4fc3f7" opacity="0.12"/>
+  <circle cx="380" cy="320" r="3.5" fill="#4fc3f7" opacity="0.85"/>
+  <circle cx="380" cy="320" r="7" fill="#4fc3f7" opacity="0.12"/>
+  <circle cx="500" cy="440" r="3.5" fill="#4fc3f7" opacity="0.8"/>
+  <circle cx="500" cy="440" r="7" fill="#4fc3f7" opacity="0.1"/>
+  <!-- Gold nodes (power/ground) -->
+  <circle cx="80" cy="440" r="3.5" fill="#c5a059" opacity="0.8"/>
+  <circle cx="80" cy="440" r="7" fill="#c5a059" opacity="0.1"/>
+  <circle cx="500" cy="200" r="3.5" fill="#c5a059" opacity="0.8"/>
+  <circle cx="500" cy="200" r="7" fill="#c5a059" opacity="0.1"/>
+  <circle cx="300" cy="320" r="3" fill="#c5a059" opacity="0.7"/>
+  <circle cx="300" cy="320" r="6" fill="#c5a059" opacity="0.1"/>
+  <!-- Small accent nodes -->
+  <circle cx="140" cy="320" r="2.5" fill="#4fc3f7" opacity="0.7"/>
+  <circle cx="560" cy="320" r="2.5" fill="#c5a059" opacity="0.65"/>
+  <circle cx="300" cy="200" r="2.5" fill="#4fc3f7" opacity="0.7"/>
+  <circle cx="440" cy="440" r="2.5" fill="#4fc3f7" opacity="0.65"/>
+
+  <!-- === SILKSCREEN TEXT (subtle) === -->
+  <text x="252" y="242" font-family="monospace" font-size="7" fill="#2472a4" opacity="0.35">ECU-V3</text>
+  <text x="85" y="95" font-family="monospace" font-size="6" fill="#1e5c8a" opacity="0.3">R1</text>
+  <text x="398" y="330" font-family="monospace" font-size="6" fill="#1e5c8a" opacity="0.3">C1</text>
 </svg>

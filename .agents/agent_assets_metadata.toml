@@ -6,9 +6,3 @@ id = "sqCR9IjJpe1EzGMD5oYvf"
 uri = "file://ak-balkan-backup.tar.gz"
 type = "unspecified"
 title = "AK Balkan – Quellcode Backup (aktueller Stand)"
-
-[[outputs]]
-id = "jLoxpqbTEFk8sUsDd4wtI"
-uri = "file://qrcode_amkbalkan.png"
-type = "image"
-title = "QR-Code — AUTO MOTO KLUB BALKAN"

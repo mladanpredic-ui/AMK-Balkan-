@@ -27,6 +27,61 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* === CIRCUIT BACKGROUND ANIMATED NODES === */
+@keyframes circuit-pulse-blue {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.75;
+    box-shadow: 0 0 6px 2px rgba(79, 195, 247, 0.4);
+  }
+  50% {
+    transform: scale(1.6);
+    opacity: 0.4;
+    box-shadow: 0 0 18px 8px rgba(79, 195, 247, 0.15);
+  }
+}
+
+@keyframes circuit-pulse-gold {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.7;
+    box-shadow: 0 0 6px 2px rgba(197, 160, 89, 0.35);
+  }
+  50% {
+    transform: scale(1.5);
+    opacity: 0.35;
+    box-shadow: 0 0 16px 7px rgba(197, 160, 89, 0.12);
+  }
+}
+
+.circuit-node {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.circuit-node--blue {
+  background: #4fc3f7;
+  animation: circuit-pulse-blue 3.2s ease-in-out infinite;
+}
+
+.circuit-node--gold {
+  background: #c5a059;
+  animation: circuit-pulse-gold 4s ease-in-out infinite;
+}
+
+/* Stagger delays so nodes don't pulse in sync */
+.circuit-node:nth-child(1)  { animation-delay: 0s; }
+.circuit-node:nth-child(2)  { animation-delay: 0.6s; }
+.circuit-node:nth-child(3)  { animation-delay: 1.2s; }
+.circuit-node:nth-child(4)  { animation-delay: 1.8s; }
+.circuit-node:nth-child(5)  { animation-delay: 0.4s; }
+.circuit-node:nth-child(6)  { animation-delay: 1.0s; }
+.circuit-node:nth-child(7)  { animation-delay: 2.1s; }
+.circuit-node:nth-child(8)  { animation-delay: 2.7s; }
+
 /* HEADER */
 .site-header {
   padding: 50px 20px 40px;

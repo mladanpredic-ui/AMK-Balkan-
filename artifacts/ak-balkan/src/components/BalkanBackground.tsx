@@ -7,15 +7,54 @@ export default function BalkanBackground() {
       zIndex: 0,
       overflow: "hidden",
     }}>
-      {/* Circuit board background */}
+      {/* Deep gradient base */}
+      <div style={{
+        position: "absolute",
+        inset: 0,
+        background: "linear-gradient(160deg, #071e38 0%, #061a30 45%, #08243e 100%)",
+      }} />
+
+      {/* Circuit board pattern */}
       <div style={{
         position: "absolute",
         inset: 0,
         backgroundImage: "url('/circuit-bg.svg')",
-        backgroundSize: "400px 400px",
+        backgroundSize: "600px 600px",
         backgroundRepeat: "repeat",
-        opacity: 0.35,
+        opacity: 0.45,
       }} />
+
+      {/* Subtle top-left radial glow (blue) */}
+      <div style={{
+        position: "absolute",
+        top: "-10%",
+        left: "-5%",
+        width: "60%",
+        height: "60%",
+        background: "radial-gradient(ellipse, rgba(30,92,138,0.18) 0%, transparent 70%)",
+        borderRadius: "50%",
+      }} />
+
+      {/* Subtle bottom-right radial glow (gold) */}
+      <div style={{
+        position: "absolute",
+        bottom: "-10%",
+        right: "10%",
+        width: "50%",
+        height: "50%",
+        background: "radial-gradient(ellipse, rgba(197,160,89,0.08) 0%, transparent 70%)",
+        borderRadius: "50%",
+      }} />
+
+      {/* Animated glowing circuit nodes */}
+      <div className="circuit-node circuit-node--blue"  style={{ top: "12%",  left: "22%" }} />
+      <div className="circuit-node circuit-node--blue"  style={{ top: "38%",  left: "48%" }} />
+      <div className="circuit-node circuit-node--blue"  style={{ top: "62%",  left: "18%" }} />
+      <div className="circuit-node circuit-node--blue"  style={{ top: "80%",  left: "55%" }} />
+      <div className="circuit-node circuit-node--gold"  style={{ top: "22%",  left: "68%" }} />
+      <div className="circuit-node circuit-node--gold"  style={{ top: "55%",  left: "75%" }} />
+      <div className="circuit-node circuit-node--gold"  style={{ top: "72%",  left: "35%" }} />
+      <div className="circuit-node circuit-node--blue"  style={{ top: "90%",  left: "80%" }} />
 
       {/* Balkan map silhouette */}
       <svg
@@ -25,14 +64,13 @@ export default function BalkanBackground() {
           right: "-2%",
           top: "50%",
           transform: "translateY(-50%)",
-          width: "55%",
-          maxWidth: "680px",
-          opacity: 0.055,
+          width: "52%",
+          maxWidth: "660px",
+          opacity: 0.06,
           filter: "blur(0.5px)",
         }}
         xmlns="http://www.w3.org/2000/svg"
       >
-        {/* Balkan peninsula silhouette (approximate) */}
         <path
           d="
             M 165,8
@@ -55,38 +93,27 @@ export default function BalkanBackground() {
             L 252,42 L 238,34 L 222,26 L 208,18
             L 192,12 L 178,8
             Z
-
             M 130,430 L 120,442 L 125,455 L 138,462 L 150,458 L 158,445 L 152,432 Z
             M 155,435 L 165,448 L 175,455 L 185,448 L 182,436 L 170,430 Z
             M 70,360 L 58,370 L 52,382 L 60,392 L 72,388 L 78,376 Z
-
             M 200,356 L 208,370 L 218,378 L 228,370 L 224,356 L 212,350 Z
             M 220,340 L 232,352 L 244,358 L 252,348 L 246,334 L 232,330 Z
-
             M 95,395 L 88,408 L 92,420 L 104,424 L 112,414 L 108,400 Z
           "
           fill="#c5a059"
           fillRule="evenodd"
         />
-        {/* Coastline detail lines */}
-        <path
-          d="M 62,38 L 48,55 M 38,70 L 28,90 M 22,110 L 20,135 M 22,170 L 18,195"
-          stroke="#c5a059"
-          strokeWidth="2"
-          fill="none"
-          opacity="0.5"
-        />
       </svg>
 
-      {/* Radial glow effect center */}
+      {/* Center glow behind logo area */}
       <div style={{
         position: "absolute",
-        top: "30%",
+        top: "18%",
         left: "50%",
-        transform: "translate(-50%, -50%)",
-        width: "600px",
-        height: "600px",
-        background: "radial-gradient(circle, rgba(197,160,89,0.04) 0%, transparent 70%)",
+        transform: "translateX(-50%)",
+        width: "400px",
+        height: "400px",
+        background: "radial-gradient(circle, rgba(36,114,164,0.07) 0%, transparent 65%)",
         borderRadius: "50%",
       }} />
     </div>
