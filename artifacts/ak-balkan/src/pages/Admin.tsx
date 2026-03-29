@@ -34,8 +34,10 @@ export default function Admin() {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
       if (!isDemo) {
-        setLoggedIn(!!user);
-        if (user) loadUsers();
+        // Only allow real (non-anonymous) users — email/password login only
+        const isRealAdmin = !!user && !user.isAnonymous;
+        setLoggedIn(isRealAdmin);
+        if (isRealAdmin) loadUsers();
       }
     });
     return () => unsub();
@@ -66,8 +68,20 @@ export default function Admin() {
     setError("");
     try {
       await signInWithEmailAndPassword(auth, email, pass);
-    } catch {
-      setError("Ungültige Anmeldedaten. Bitte prüfen.");
+    } catch (err: any) {
+      const code = err?.code || "";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+        setError("E-Mail oder Passwort falsch.");
+      } else if (code === "auth/unauthorized-domain") {
+        setError("Domain nicht autorisiert. Bitte in Firebase freischalten.");
+      } else if (code === "auth/too-many-requests") {
+        setError("Zu viele Versuche. Bitte kurz warten.");
+      } else if (code === "auth/network-request-failed") {
+        setError("Netzwerkfehler. Bitte Verbindung prüfen.");
+      } else {
+        setError(`Fehler: ${code || "Unbekannt"}`);
+      }
+      console.error("Admin login error:", code, err);
     }
   };
 
