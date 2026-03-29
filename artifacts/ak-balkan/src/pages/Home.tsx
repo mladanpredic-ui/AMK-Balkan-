@@ -37,9 +37,9 @@ const periodLabel: Record<string, string> = {
 };
 
 const packages = [
-  { id: "Moto", price: "39", gold: false },
-  { id: "Auto", price: "89", gold: false },
-  { id: "Premium", price: "159", gold: true },
+  { id: "Moto", price: "4.200", currency: "RSD", gold: false },
+  { id: "Auto", price: "9.000", currency: "RSD", gold: false },
+  { id: "Premium", price: "14.000", currency: "RSD", gold: true },
 ];
 
 const langOptions = [
@@ -158,7 +158,7 @@ export default function Home() {
           {packages.map((pkg, i) => (
             <div key={pkg.id} className="pkg-card" onClick={() => navigate(`/register?pkg=${pkg.id}&lang=${lang}`)}>
               <div className="pkg-badge">{pkg.id.toUpperCase()}</div>
-              <div className="pkg-price">{pkg.price}€<span>{period}</span></div>
+              <div className="pkg-price">{pkg.price}<span className="pkg-currency">{pkg.currency}</span><span>{period}</span></div>
               <ul className="pkg-features">
                 {(features[i] || []).map((f, j) => <li key={j}>{f}</li>)}
               </ul>
@@ -205,7 +205,19 @@ export default function Home() {
       </section>
 
       <footer className="site-footer">
-        <p>© {new Date().getFullYear()} Auto Moto Klub Balkan</p>
+        <div className="footer-links">
+          <a href={`/agb?lang=${lang}`} onClick={e => { e.preventDefault(); navigate(`/agb?lang=${lang}`); }}>AGB / Uslovi</a>
+          <span className="footer-sep">·</span>
+          <a href={`/agb?lang=${lang}#datenschutz`} onClick={e => { e.preventDefault(); navigate(`/agb?lang=${lang}`); }}>Datenschutz / Privatnost</a>
+          <span className="footer-sep">·</span>
+          <span>Kontakt: info@akbalkan.rs</span>
+          <span className="footer-sep">·</span>
+          <span>SOS: +381 11 000 0000</span>
+        </div>
+        <p className="footer-copy">
+          © {new Date().getFullYear()} Auto Moto Klub Balkan · Beograd, Republika Srbija<br />
+          <small>Registrovano preduzeće · PIB / USt-IdNr. na zahtev</small>
+        </p>
       </footer>
     </>
   );

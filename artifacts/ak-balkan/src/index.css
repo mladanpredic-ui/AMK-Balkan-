@@ -249,15 +249,25 @@ body {
 }
 
 .pkg-price {
-  font-size: 3rem;
+  font-size: 2.4rem;
   font-weight: 700;
   color: var(--blue);
   margin: 8px 0;
+  line-height: 1.1;
 }
 
-.pkg-price span {
-  font-size: 0.9rem;
+.pkg-currency {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--bordeaux);
+  margin: 0 3px;
+  vertical-align: middle;
+}
+
+.pkg-price span:not(.pkg-currency) {
+  font-size: 0.85rem;
   color: #666;
+  font-weight: 400;
 }
 
 .pkg-features {
@@ -683,10 +693,49 @@ body {
 /* FOOTER */
 .site-footer {
   text-align: center;
-  padding: 20px;
+  padding: 30px 20px 24px;
   border-top: 1px solid rgba(197, 160, 89, 0.2);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: rgba(255, 255, 255, 0.4);
+  margin-top: 20px;
+}
+
+.footer-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 4px;
+  margin-bottom: 14px;
+  font-size: 0.8rem;
+}
+
+.footer-links a {
+  color: var(--gold);
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.footer-links a:hover {
+  opacity: 0.75;
+  text-decoration: underline;
+}
+
+.footer-sep {
+  color: rgba(197, 160, 89, 0.4);
+  padding: 0 4px;
+}
+
+.footer-copy {
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 0.75rem;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.footer-copy small {
+  font-size: 0.68rem;
+  opacity: 0.7;
 }
 
 /* RESPONSIVE */
