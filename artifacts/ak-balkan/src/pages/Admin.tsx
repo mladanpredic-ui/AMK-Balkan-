@@ -33,6 +33,22 @@ interface Agent {
   createdAt?: string;
 }
 
+interface SosCall {
+  id: string;
+  name: string;
+  phone?: string;
+  plate?: string;
+  status?: string;
+  lat?: number;
+  lng?: number;
+  memberID?: string;
+  package?: string;
+  panneType?: string;
+  panneLabel?: string;
+  assignedDriver?: string;
+  createdAt?: any;
+}
+
 interface ServicePartner {
   id: string;
   name: string;
@@ -63,6 +79,7 @@ const DEMO_PARTNERS: ServicePartner[] = [
 ];
 
 const SIDEBAR_ITEMS = [
+  { key: "sos", icon: "🆘", label: "SOS Notrufe" },
   { key: "users", icon: "👥", label: "Mitglieder" },
   { key: "pending", icon: "⏳", label: "Ausstehend" },
   { key: "grawe", icon: "🛡️", label: "GRAWE Kunden" },
@@ -86,7 +103,8 @@ export default function Admin() {
   const [members, setMembers] = useState<Member[]>([]);
   const [agents, setAgents] = useState<Agent[]>([]);
   const [partners, setPartners] = useState<ServicePartner[]>([]);
-  const [tab, setTab] = useState("users");
+  const [sosCalls, setSosCalls] = useState<SosCall[]>([]);
+  const [tab, setTab] = useState("sos");
   const [error, setError] = useState("");
   const [isDemo, setIsDemo] = useState(false);
 
@@ -107,6 +125,7 @@ export default function Admin() {
           loadUsers();
           loadAgents();
           loadPartners();
+          loadSos();
         }
       }
     });
@@ -153,6 +172,36 @@ export default function Admin() {
     });
   };
 
+  const loadSos = () => {
+    onSnapshot(collection(db, "sos_calls"), (snap) => {
+      const list: SosCall[] = [];
+      snap.forEach((d) => {
+        const s = d.data();
+        list.push({
+          id: d.id,
+          name: s.name || "",
+          phone: s.phone,
+          plate: s.plate,
+          status: s.status || "primljeno",
+          lat: s.lat,
+          lng: s.lng,
+          memberID: s.memberID,
+          package: s.package,
+          panneType: s.panneType,
+          panneLabel: s.panneLabel,
+          assignedDriver: s.assignedDriver,
+          createdAt: s.createdAt,
+        });
+      });
+      list.sort((a, b) => {
+        const ta = a.createdAt?.toMillis?.() || 0;
+        const tb = b.createdAt?.toMillis?.() || 0;
+        return tb - ta;
+      });
+      setSosCalls(list);
+    });
+  };
+
   const loadPartners = () => {
     onSnapshot(collection(db, "service_partners"), (snap) => {
       const list: ServicePartner[] = [];
@@ -193,6 +242,10 @@ export default function Admin() {
     setMembers(DEMO_MEMBERS);
     setAgents(DEMO_AGENTS);
     setPartners(DEMO_PARTNERS);
+    setSosCalls([
+      { id: "s1", name: "Marko Petrović", phone: "+381 64 123 4567", plate: "BG 123-AB", status: "primljeno", lat: 44.8176, lng: 20.4633, memberID: "AMK-2024-0001", package: "Premium", panneLabel: "Reifenpanne" },
+      { id: "s2", name: "Ana Jovanović", phone: "+381 61 987 6543", plate: "NI 789-EF", status: "završeno", lat: 43.3209, lng: 21.8954, memberID: "AMK-2024-0003", package: "Moto", panneLabel: "Leerer Tank" },
+    ]);
     setLoggedIn(true);
   };
 
@@ -246,6 +299,7 @@ export default function Admin() {
   const activeCount = members.filter((m) => m.status === "zugang_aktiv").length;
   const pendingCount = members.filter((m) => m.status !== "zugang_aktiv").length;
   const graweCount = members.filter((m) => m.isGraweCustomer).length;
+  const openSosCount = sosCalls.filter((s) => s.status !== "završeno" && s.status !== "ZAVRŠENO").length;
   const totalRevenue = members.filter((m) => m.status === "zugang_aktiv").reduce((s, m) => s + (m.finalPrice || 0), 0);
   const totalCommission = agents.reduce((s, a) => s + a.totalCommission, 0);
 
@@ -314,6 +368,9 @@ export default function Admin() {
             {item.key === "pending" && pendingCount > 0 && (
               <span style={{ marginLeft: "auto", background: "#800020", color: "white", borderRadius: "10px", padding: "2px 6px", fontSize: "10px", fontWeight: "bold" }}>{pendingCount}</span>
             )}
+            {item.key === "sos" && openSosCount > 0 && (
+              <span style={{ marginLeft: "auto", background: "#e63946", color: "white", borderRadius: "10px", padding: "2px 6px", fontSize: "10px", fontWeight: "bold" }}>{openSosCount}</span>
+            )}
             {item.key === "grawe" && graweCount > 0 && (
               <span style={{ marginLeft: "auto", background: "#c5a059", color: "#092e54", borderRadius: "10px", padding: "2px 6px", fontSize: "10px", fontWeight: "bold" }}>{graweCount}</span>
             )}
@@ -346,6 +403,93 @@ export default function Admin() {
             </div>
           ))}
         </div>
+
+        {/* ── SOS NOTRUFE ── */}
+        {tab === "sos" && (
+          <div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "14px", marginBottom: "20px" }}>
+              {[
+                { label: "Gesamt Notrufe", value: sosCalls.length, color: "#092e54", icon: "🆘" },
+                { label: "Offen / Aktiv", value: openSosCount, color: "#e63946", icon: "🔴" },
+                { label: "Abgeschlossen", value: sosCalls.filter(s => s.status === "završeno" || s.status === "ZAVRŠENO").length, color: "#27ae60", icon: "✅" },
+              ].map((s) => (
+                <div key={s.label} style={{ background: "white", borderRadius: "12px", padding: "18px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)", borderLeft: `4px solid ${s.color}` }}>
+                  <div style={{ fontSize: "1.4rem", marginBottom: "4px" }}>{s.icon}</div>
+                  <div style={{ fontSize: "1.5rem", fontWeight: "700", color: s.color }}>{s.value}</div>
+                  <div style={{ fontSize: "0.75rem", color: "#888" }}>{s.label}</div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ background: "white", borderRadius: "12px", padding: "24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "20px" }}>
+                <div>
+                  <h2 style={{ color: "#092e54", fontSize: "1rem", fontWeight: "700", marginBottom: "4px" }}>🆘 SOS Notrufe — Echtzeit</h2>
+                  <p style={{ color: "#888", fontSize: "0.82rem" }}>Alle Pannenmeldungen, neueste zuerst</p>
+                </div>
+              </div>
+
+              {sosCalls.length === 0 ? (
+                <div style={{ textAlign: "center", padding: "50px", color: "#aaa" }}>
+                  <div style={{ fontSize: "3rem", marginBottom: "10px" }}>🆘</div>
+                  <p>Keine SOS-Meldungen vorhanden.</p>
+                </div>
+              ) : (
+                <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
+                  {sosCalls.map((s) => {
+                    const isOpen = s.status !== "završeno" && s.status !== "ZAVRŠENO";
+                    const statusColor = isOpen ? "#e63946" : "#27ae60";
+                    const statusLabel = s.status === "završeno" || s.status === "ZAVRŠENO" ? "✓ Abgeschlossen" : s.status === "U TOKU" ? "🔄 In Bearbeitung" : "🔴 Neu / Offen";
+                    return (
+                      <div key={s.id} style={{ border: `1px solid ${isOpen ? "#fcd4d7" : "#d4edda"}`, borderLeft: `4px solid ${statusColor}`, borderRadius: "10px", padding: "18px", background: isOpen ? "#fff8f8" : "#f8fff9" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "10px" }}>
+                          <div>
+                            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
+                              <span style={{ fontWeight: "700", fontSize: "1rem", color: "#092e54" }}>{s.name}</span>
+                              {s.package && (
+                                <span style={{ background: (PKG_COLOR[s.package] || "#555") + "22", color: PKG_COLOR[s.package] || "#555", padding: "2px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: "bold" }}>{s.package}</span>
+                              )}
+                              <span style={{ background: statusColor + "22", color: statusColor, padding: "3px 10px", borderRadius: "20px", fontSize: "11px", fontWeight: "bold" }}>{statusLabel}</span>
+                            </div>
+                            <div style={{ display: "flex", gap: "20px", flexWrap: "wrap", fontSize: "0.83rem", color: "#555" }}>
+                              {s.memberID && <span>🪪 {s.memberID}</span>}
+                              {s.plate && <span>🚗 {s.plate}</span>}
+                              {s.phone && <span>📞 {s.phone}</span>}
+                              {s.panneLabel && <span>🔧 {s.panneLabel}</span>}
+                              {s.assignedDriver && <span>👤 Fahrer: {s.assignedDriver}</span>}
+                            </div>
+                          </div>
+                          <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                            {s.lat && s.lng && (
+                              <button
+                                onClick={() => window.open(`https://www.google.com/maps?q=${s.lat},${s.lng}`, "_blank")}
+                                style={{ padding: "8px 14px", background: "#092e54", color: "white", border: "none", borderRadius: "7px", fontWeight: "700", cursor: "pointer", fontSize: "0.8rem" }}
+                              >
+                                🗺 Karte
+                              </button>
+                            )}
+                            {s.phone && (
+                              <a href={`tel:${s.phone}`}
+                                style={{ padding: "8px 14px", background: "#27ae60", color: "white", border: "none", borderRadius: "7px", fontWeight: "700", cursor: "pointer", fontSize: "0.8rem", textDecoration: "none" }}
+                              >
+                                📞 Anrufen
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                        {s.lat && s.lng && (
+                          <div style={{ marginTop: "10px", paddingTop: "10px", borderTop: "1px solid rgba(0,0,0,0.06)", fontSize: "0.78rem", color: "#aaa" }}>
+                            📍 GPS: {s.lat.toFixed(4)}, {s.lng.toFixed(4)}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* ── MEMBERS ── */}
         {(tab === "users" || tab === "pending") && (
