@@ -790,10 +790,18 @@ export default function Admin() {
         )}
 
         {/* ── STATS ── */}
-        {tab === "stats" && (
+        {tab === "stats" && (() => {
+          const panneCounts: Record<string, number> = {};
+          sosCalls.forEach(s => { const k = s.panneLabel || "Sonstiges"; panneCounts[k] = (panneCounts[k] || 0) + 1; });
+          const panneEntries = Object.entries(panneCounts).sort((a, b) => b[1] - a[1]);
+          const maxPanne = panneEntries[0]?.[1] || 1;
+          const graweErsparnis = members.filter(m => m.isGraweCustomer && m.basePrice && m.finalPrice).reduce((s, m) => s + ((m.basePrice || 0) - (m.finalPrice || 0)), 0);
+          return (
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
+
+            {/* Pakete */}
             <div style={{ background: "white", borderRadius: "12px", padding: "24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
-              <h3 style={{ color: "#092e54", fontSize: "0.95rem", fontWeight: "700", marginBottom: "18px" }}>📦 Pakete</h3>
+              <h3 style={{ color: "#092e54", fontSize: "0.95rem", fontWeight: "700", marginBottom: "18px" }}>📦 Mitglieder nach Paket</h3>
               {["Premium", "Auto", "Moto"].map((pkg) => {
                 const count = members.filter(m => m.package === pkg).length;
                 const pct = members.length ? Math.round(count / members.length * 100) : 0;
@@ -801,7 +809,7 @@ export default function Admin() {
                   <div key={pkg} style={{ marginBottom: "14px" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.83rem", marginBottom: "5px" }}>
                       <span style={{ fontWeight: "600" }}>{pkg}</span>
-                      <span style={{ color: "#888" }}>{count} ({pct}%)</span>
+                      <span style={{ color: "#888" }}>{count} Mitglieder ({pct}%)</span>
                     </div>
                     <div style={{ background: "#f0f0f0", borderRadius: "4px", height: "8px" }}>
                       <div style={{ background: PKG_COLOR[pkg] || "#555", width: `${pct}%`, height: "8px", borderRadius: "4px", transition: "width 0.5s" }} />
@@ -811,40 +819,104 @@ export default function Admin() {
               })}
             </div>
 
+            {/* Finanzen */}
             <div style={{ background: "white", borderRadius: "12px", padding: "24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
-              <h3 style={{ color: "#092e54", fontSize: "0.95rem", fontWeight: "700", marginBottom: "18px" }}>💰 Einnahmen & GRAWE</h3>
+              <h3 style={{ color: "#092e54", fontSize: "0.95rem", fontWeight: "700", marginBottom: "18px" }}>💰 Finanzen & GRAWE</h3>
               {[
-                { label: "Gesamteinnahmen", value: `${totalRevenue.toFixed(2)}€`, color: "#27ae60" },
-                { label: "GRAWE-Kunden", value: `${graweCount} (${members.length ? Math.round(graweCount / members.length * 100) : 0}%)`, color: "#c5a059" },
-                { label: "GRAWE Ersparnis gesamt", value: `${members.filter(m => m.isGraweCustomer && m.basePrice && m.finalPrice).reduce((s, m) => s + ((m.basePrice || 0) - (m.finalPrice || 0)), 0).toFixed(2)}€`, color: "#e67e22" },
-                { label: "Ø Preis pro Mitglied", value: members.length ? `${(totalRevenue / members.length).toFixed(2)}€` : "—", color: "#092e54" },
+                { label: "Gesamteinnahmen (aktiv)", value: `${totalRevenue.toFixed(2)}€`, color: "#27ae60", icon: "💶" },
+                { label: "Ø Preis pro Mitglied", value: members.length ? `${(totalRevenue / members.length).toFixed(2)}€` : "—", color: "#092e54", icon: "📊" },
+                { label: "GRAWE-Kunden", value: `${graweCount} von ${members.length}`, color: "#c5a059", icon: "🛡️" },
+                { label: "GRAWE Ersparnis gewährt", value: `${graweErsparnis.toFixed(2)}€`, color: "#e67e22", icon: "🎁" },
+                { label: "Provisionen Agenten", value: `${totalCommission.toFixed(2)}€`, color: "#6a0dad", icon: "👔" },
               ].map((row) => (
-                <div key={row.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 0", borderBottom: "1px solid #f5f5f5" }}>
-                  <span style={{ fontSize: "0.83rem", color: "#555" }}>{row.label}</span>
-                  <span style={{ fontWeight: "700", color: row.color, fontSize: "0.95rem" }}>{row.value}</span>
+                <div key={row.label} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "9px 0", borderBottom: "1px solid #f5f5f5" }}>
+                  <span style={{ fontSize: "0.82rem", color: "#555" }}>{row.icon} {row.label}</span>
+                  <span style={{ fontWeight: "700", color: row.color, fontSize: "0.9rem" }}>{row.value}</span>
                 </div>
               ))}
             </div>
 
-            <div style={{ background: "white", borderRadius: "12px", padding: "24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)", gridColumn: "1 / -1" }}>
-              <h3 style={{ color: "#092e54", fontSize: "0.95rem", fontWeight: "700", marginBottom: "18px" }}>🔧 Netzwerk-Übersicht</h3>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "14px" }}>
+            {/* SOS Pannenmeldungen */}
+            <div style={{ background: "white", borderRadius: "12px", padding: "24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+              <h3 style={{ color: "#092e54", fontSize: "0.95rem", fontWeight: "700", marginBottom: "4px" }}>🆘 Pannenmeldungen nach Typ</h3>
+              <p style={{ fontSize: "0.78rem", color: "#aaa", marginBottom: "16px" }}>{sosCalls.length} Meldungen gesamt</p>
+              {panneEntries.length === 0 ? (
+                <p style={{ color: "#aaa", fontSize: "0.85rem" }}>Noch keine Meldungen.</p>
+              ) : panneEntries.map(([label, count]) => {
+                const pct = Math.round(count / maxPanne * 100);
+                return (
+                  <div key={label} style={{ marginBottom: "12px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.82rem", marginBottom: "4px" }}>
+                      <span style={{ fontWeight: "600" }}>{label}</span>
+                      <span style={{ color: "#888" }}>{count}x</span>
+                    </div>
+                    <div style={{ background: "#f0f0f0", borderRadius: "4px", height: "7px" }}>
+                      <div style={{ background: "#e63946", width: `${pct}%`, height: "7px", borderRadius: "4px", transition: "width 0.5s" }} />
+                    </div>
+                  </div>
+                );
+              })}
+              <div style={{ marginTop: "16px", paddingTop: "14px", borderTop: "1px solid #f0f0f0", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
                 {[
-                  { label: "Dienstleister gesamt", value: partners.length, icon: "🔧" },
-                  { label: "Abschleppdienste", value: partners.filter(p => p.type === "Abschleppdienst").length, icon: "🚛" },
-                  { label: "Werkstätten", value: partners.filter(p => p.type === "Werkstatt").length, icon: "🛠️" },
-                  { label: "Agenten", value: agents.length, icon: "👔" },
+                  { label: "Offen", value: openSosCount, color: "#e63946" },
+                  { label: "Abgeschlossen", value: sosCalls.filter(s => s.status === "završeno" || s.status === "ZAVRŠENO").length, color: "#27ae60" },
+                ].map(s => (
+                  <div key={s.label} style={{ background: "#f8f9fa", borderRadius: "8px", padding: "12px", textAlign: "center" }}>
+                    <div style={{ fontSize: "1.4rem", fontWeight: "700", color: s.color }}>{s.value}</div>
+                    <div style={{ fontSize: "0.72rem", color: "#888" }}>{s.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Partner Vorteile */}
+            <div style={{ background: "white", borderRadius: "12px", padding: "24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+              <h3 style={{ color: "#092e54", fontSize: "0.95rem", fontWeight: "700", marginBottom: "4px" }}>🎁 Partner-Kategorien</h3>
+              <p style={{ fontSize: "0.78rem", color: "#aaa", marginBottom: "16px" }}>{partners.length} aktive Dienstleister</p>
+              {["Abschleppdienst", "Werkstatt", "Pannenhilfe", "Reifenservice", "Karosserie", "Sonstiges"].map(type => {
+                const count = partners.filter(p => p.type === type).length;
+                if (count === 0) return null;
+                const typeColor: Record<string, string> = { Abschleppdienst: "#800020", Werkstatt: "#092e54", Pannenhilfe: "#e67e22", Reifenservice: "#27ae60", Karosserie: "#6a0dad", Sonstiges: "#555" };
+                const color = typeColor[type] || "#555";
+                return (
+                  <div key={type} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "9px 0", borderBottom: "1px solid #f5f5f5" }}>
+                    <span style={{ fontSize: "0.83rem", color: "#555" }}>{type}</span>
+                    <span style={{ background: color + "18", color, padding: "3px 10px", borderRadius: "4px", fontWeight: "700", fontSize: "12px" }}>{count} Partner</span>
+                  </div>
+                );
+              })}
+              <div style={{ marginTop: "16px", paddingTop: "14px", borderTop: "1px solid #f0f0f0" }}>
+                <div style={{ fontSize: "0.78rem", color: "#aaa", marginBottom: "8px" }}>GRAWE-Versicherungskunden sparen durch Mitgliedschaft:</div>
+                <div style={{ background: "rgba(197,160,89,0.1)", border: "1px solid rgba(197,160,89,0.3)", borderRadius: "8px", padding: "12px", textAlign: "center" }}>
+                  <div style={{ fontSize: "1.5rem", fontWeight: "800", color: "#c5a059" }}>−{graweErsparnis.toFixed(2)}€</div>
+                  <div style={{ fontSize: "0.72rem", color: "#888" }}>Gesamtersparnis GRAWE-Kunden</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Netzwerk */}
+            <div style={{ background: "white", borderRadius: "12px", padding: "24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)", gridColumn: "1 / -1" }}>
+              <h3 style={{ color: "#092e54", fontSize: "0.95rem", fontWeight: "700", marginBottom: "18px" }}>🌐 Gesamtnetzwerk-Übersicht</h3>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: "12px" }}>
+                {[
+                  { label: "Mitglieder", value: members.length, icon: "👥", color: "#092e54" },
+                  { label: "Aktiv", value: activeCount, icon: "✅", color: "#27ae60" },
+                  { label: "GRAWE", value: graweCount, icon: "🛡️", color: "#c5a059" },
+                  { label: "SOS gesamt", value: sosCalls.length, icon: "🆘", color: "#e63946" },
+                  { label: "Dienstleister", value: partners.length, icon: "🔧", color: "#800020" },
+                  { label: "Agenten", value: agents.length, icon: "👔", color: "#6a0dad" },
                 ].map((s) => (
-                  <div key={s.label} style={{ background: "#f8f9fa", borderRadius: "10px", padding: "16px", textAlign: "center" }}>
-                    <div style={{ fontSize: "1.8rem", marginBottom: "6px" }}>{s.icon}</div>
-                    <div style={{ fontSize: "1.6rem", fontWeight: "700", color: "#092e54" }}>{s.value}</div>
-                    <div style={{ fontSize: "0.72rem", color: "#888", marginTop: "2px" }}>{s.label}</div>
+                  <div key={s.label} style={{ background: "#f8f9fa", borderRadius: "10px", padding: "16px", textAlign: "center", borderTop: `3px solid ${s.color}` }}>
+                    <div style={{ fontSize: "1.6rem", marginBottom: "4px" }}>{s.icon}</div>
+                    <div style={{ fontSize: "1.5rem", fontWeight: "700", color: s.color }}>{s.value}</div>
+                    <div style={{ fontSize: "0.7rem", color: "#888", marginTop: "2px" }}>{s.label}</div>
                   </div>
                 ))}
               </div>
             </div>
           </div>
-        )}
+          );
+        })()}
       </div>
     </div>
   );
