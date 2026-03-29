@@ -89,11 +89,50 @@ body {
   border-bottom: 3px solid var(--bordeaux);
 }
 
+@keyframes heroShimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-5px); }
+}
+
+@keyframes logoGlow {
+  0%, 100% { filter: drop-shadow(0 0 12px rgba(197,160,89,0.35)) drop-shadow(0 0 28px rgba(197,160,89,0.15)); }
+  50%       { filter: drop-shadow(0 0 22px rgba(197,160,89,0.7))  drop-shadow(0 0 45px rgba(197,160,89,0.3)); }
+}
+
+.hero-title {
+  font-family: 'Cinzel Decorative', serif;
+  font-weight: 900;
+  font-size: 1.75rem;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  margin: 0 0 18px;
+  background: linear-gradient(
+    90deg,
+    #8a6a28 0%,
+    #c5a059 25%,
+    #f0d080 45%,
+    #ffffff 50%,
+    #f0d080 55%,
+    #c5a059 75%,
+    #8a6a28 100%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: heroShimmer 4s linear infinite, heroFloat 5s ease-in-out infinite;
+}
+
 .main-logo {
-  max-width: 140px;
+  max-width: 185px;
   height: auto;
-  filter: drop-shadow(0 0 15px rgba(197, 160, 89, 0.4));
-  margin-bottom: 15px;
+  margin-bottom: 16px;
+  animation: logoGlow 3s ease-in-out infinite;
 }
 
 .site-header h1 {
@@ -106,8 +145,19 @@ body {
 }
 
 @media (max-width: 768px) {
+  .hero-title {
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+  }
   .site-header h1 {
     font-size: 1.1rem;
+    letter-spacing: 2px;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-title {
+    font-size: 0.85rem;
     letter-spacing: 2px;
   }
 }

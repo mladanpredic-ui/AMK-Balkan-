@@ -147,8 +147,8 @@ export default function Home() {
             </button>
           ))}
         </div>
+        <h1 className="hero-title">AUTO MOTO KLUB BALKAN</h1>
         <img src="/logo.png" alt="Auto Moto Klub Balkan" className="main-logo" />
-        <h1>{t.welcome}</h1>
         <p className="motto-text">{t.desc}</p>
       </header>
 
