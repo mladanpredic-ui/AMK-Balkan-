@@ -1,0 +1,75 @@
+// ============================================================
+// FIRESTORE SECURITY RULES – AUTO MOTO KLUB BALKAN
+// ============================================================
+// Diese Regeln in der Firebase Console einfügen:
+// Firebase Console → Firestore → Regeln → Bearbeiten → Veröffentlichen
+// ============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- Hilfsfunktionen ----
+
+    // Prüft ob der anfragende Nutzer eingeloggt ist (anonym ODER per Email)
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Prüft ob der Nutzer mit Firebase Email/Password Admin-Auth eingeloggt ist
+    // (nicht anonym)
+    function isAdmin() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    // ---- users (Mitglieder) ----
+    // Mitglieder-Daten: memberID, password (gehashed), name, status usw.
+    match /users/{userId} {
+      // Lesen: nur Admin oder das Mitglied selbst
+      allow read: if isAdmin();
+      // Schreiben: nur Admin
+      allow write: if isAdmin();
+    }
+
+    // ---- panneRequests (SOS-Anfragen) ----
+    // Wenn ein Mitglied SOS sendet, wird ein Dokument angelegt
+    match /panneRequests/{requestId} {
+      // Anlegen: jeder angemeldete Nutzer (anonym = Mitglied via App)
+      allow create: if isSignedIn();
+      // Lesen/Aktualisieren: nur Admin oder Fahrer (Admin-Auth)
+      allow read, update: if isAdmin();
+      // Löschen: nur Admin
+      allow delete: if isAdmin();
+    }
+
+    // ---- drivers (Fahrer) ----
+    match /drivers/{driverId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // ---- workOrders (Arbeitsaufträge) ----
+    match /workOrders/{orderId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // ---- partners (Partnerbetriebe) ----
+    // Öffentlich lesbar (Rabatte anzeigen), nur Admin schreibt
+    match /partners/{partnerId} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    // ---- stats (Statistiken) ----
+    match /stats/{statId} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Alles andere: VERWEIGERT
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
