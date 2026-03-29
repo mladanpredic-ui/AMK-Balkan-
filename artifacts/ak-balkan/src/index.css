@@ -138,36 +138,39 @@ body {
 }
 
 .header-login-btn {
-  background: transparent;
-  border: 1.5px solid var(--gold);
-  color: var(--gold);
-  border-radius: 8px;
-  padding: 8px 14px;
+  background: var(--gold);
+  border: none;
+  color: var(--blue);
+  border-radius: 10px;
+  padding: 10px 20px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   transition: all 0.2s;
-  font-size: 0.7rem;
-  letter-spacing: 1px;
+  font-family: 'Syncopate', sans-serif;
+  box-shadow: 0 3px 14px rgba(197,160,89,0.35);
 }
 
 .header-login-btn:hover {
-  background: var(--gold);
-  color: var(--blue);
+  background: #d4af6a;
+  box-shadow: 0 5px 22px rgba(197,160,89,0.55);
+  transform: translateY(-1px);
 }
 
 .header-login-icon {
-  font-size: 1.3rem;
-  line-height: 1;
+  display: none;
 }
 
 .header-login-label {
-  font-size: 0.65rem;
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
+  color: var(--blue);
+  line-height: 1.4;
+  text-align: center;
 }
 
 @media (max-width: 600px) {

@@ -170,9 +170,8 @@ export default function Home() {
               className="header-login-btn"
               onClick={() => navigate(`/prijava?lang=${lang}`)}
             >
-              <span className="header-login-icon">🔑</span>
               <span className="header-login-label">
-                <span style={{ display: "block", fontSize: "0.6rem", opacity: 0.7, letterSpacing: "0.5px", fontWeight: 400 }}>{t.loginSub}</span>
+                <span style={{ display: "block", fontSize: "0.58rem", opacity: 0.65, letterSpacing: "0.5px", fontWeight: 400, textTransform: "uppercase" }}>{t.loginSub}</span>
                 {t.login}
               </span>
             </button>
