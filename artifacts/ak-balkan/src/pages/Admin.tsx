@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import {
-  collection, onSnapshot, doc, updateDoc, deleteDoc, addDoc, serverTimestamp
+  collection, onSnapshot, doc, updateDoc, deleteDoc, addDoc, serverTimestamp, setDoc, getDoc
 } from "firebase/firestore";
+import { DEFAULT_PARTNERS, type PartnerCard } from "@/pages/Home";
 import { signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, sendPasswordResetEmail, getAuth } from "firebase/auth";
 import { initializeApp, getApps } from "firebase/app";
 import { db, auth, firebaseConfig } from "@/lib/firebase";
@@ -92,6 +93,7 @@ const SIDEBAR_ITEMS = [
   { key: "grawe", icon: "🛡️", label: "GRAWE Kunden" },
   { key: "agents", icon: "👔", label: "Vertriebsnetz" },
   { key: "partners", icon: "🔧", label: "Dienstleister" },
+  { key: "partnerCards", icon: "🎁", label: "Partnervorteile" },
   { key: "stats", icon: "📊", label: "Statistiken" },
 ];
 
@@ -119,6 +121,11 @@ export default function Admin() {
   const [showAgentForm, setShowAgentForm] = useState(false);
   const [agentForm, setAgentForm] = useState({ name: "", email: "", phone: "", region: "", commissionRate: 10 });
 
+  // Partner cards (Startseite)
+  const [partnerCards, setPartnerCards] = useState<PartnerCard[]>(DEFAULT_PARTNERS);
+  const [partnerCardsSaving, setPartnerCardsSaving] = useState(false);
+  const [partnerCardsMsg, setPartnerCardsMsg] = useState<string | null>(null);
+
   // Partner form
   const [showPartnerForm, setShowPartnerForm] = useState(false);
   const [partnerForm, setPartnerForm] = useState({ name: "", type: "Abschleppdienst", city: "", phone: "", address: "", coverage: "", email: "" });
@@ -140,6 +147,35 @@ export default function Admin() {
     });
     return () => unsub();
   }, [isDemo]);
+
+  useEffect(() => {
+    getDoc(doc(db, "config", "partnerCards")).then((snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        if (Array.isArray(data.items) && data.items.length > 0) {
+          setPartnerCards(data.items);
+        }
+      }
+    }).catch(() => {});
+  }, []);
+
+  const savePartnerCards = async () => {
+    setPartnerCardsSaving(true);
+    setPartnerCardsMsg(null);
+    try {
+      await setDoc(doc(db, "config", "partnerCards"), { items: partnerCards });
+      setPartnerCardsMsg("Gespeichert!");
+    } catch {
+      setPartnerCardsMsg("Fehler beim Speichern.");
+    } finally {
+      setPartnerCardsSaving(false);
+      setTimeout(() => setPartnerCardsMsg(null), 3000);
+    }
+  };
+
+  const updatePartnerCard = (index: number, field: keyof PartnerCard, value: string) => {
+    setPartnerCards(prev => prev.map((p, i) => i === index ? { ...p, [field]: value } : p));
+  };
 
   const loadUsers = () => {
     onSnapshot(collection(db, "users"), (snap) => {
@@ -881,6 +917,114 @@ export default function Admin() {
                 })}
               </div>
             )}
+          </div>
+        )}
+
+        {/* ── PARTNER CARDS ── */}
+        {tab === "partnerCards" && (
+          <div>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+              <h2 style={{ color: "var(--gold)", margin: 0 }}>Partnervorteile — Startseite</h2>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                {partnerCardsMsg && (
+                  <span style={{ color: partnerCardsMsg === "Gespeichert!" ? "#27ae60" : "#c0392b", fontWeight: 600 }}>
+                    {partnerCardsMsg}
+                  </span>
+                )}
+                <button
+                  onClick={savePartnerCards}
+                  disabled={partnerCardsSaving}
+                  style={{ background: "var(--gold)", color: "#0a1a2a", border: "none", borderRadius: 6, padding: "8px 20px", fontWeight: 700, cursor: "pointer", fontSize: 14 }}
+                >
+                  {partnerCardsSaving ? "Speichern..." : "Speichern"}
+                </button>
+              </div>
+            </div>
+            <p style={{ color: "#aaa", marginBottom: 24, fontSize: 13 }}>
+              Hier kannst du alle 6 Partnerfelder auf der Startseite bearbeiten. Lasse "Name" leer um ein Feld auszublenden.
+            </p>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+              {partnerCards.map((p, i) => (
+                <div key={i} style={{ background: "#1a2235", borderRadius: 10, padding: 20, border: "1px solid #2a3a55" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+                    <span style={{ fontSize: 24 }}>{p.icon}</span>
+                    <strong style={{ color: "var(--gold)" }}>Partner {i + 1}</strong>
+                  </div>
+                  <div style={{ display: "grid", gap: 10 }}>
+                    <label style={{ color: "#ccc", fontSize: 13 }}>
+                      Icon (Emoji)
+                      <input
+                        value={p.icon}
+                        onChange={e => updatePartnerCard(i, "icon", e.target.value)}
+                        style={{ display: "block", width: "100%", background: "#0e1a2e", color: "#fff", border: "1px solid #2a3a55", borderRadius: 6, padding: "6px 10px", marginTop: 4, fontSize: 16, boxSizing: "border-box" }}
+                      />
+                    </label>
+                    <label style={{ color: "#ccc", fontSize: 13 }}>
+                      Name (leer = versteckt)
+                      <input
+                        value={p.name}
+                        onChange={e => updatePartnerCard(i, "name", e.target.value)}
+                        placeholder="z.B. GRAWE SRBIJA"
+                        style={{ display: "block", width: "100%", background: "#0e1a2e", color: "#fff", border: "1px solid #2a3a55", borderRadius: 6, padding: "6px 10px", marginTop: 4, boxSizing: "border-box" }}
+                      />
+                    </label>
+                    <label style={{ color: "#ccc", fontSize: 13 }}>
+                      Kategorie
+                      <input
+                        value={p.category}
+                        onChange={e => updatePartnerCard(i, "category", e.target.value)}
+                        placeholder="z.B. Versicherung"
+                        style={{ display: "block", width: "100%", background: "#0e1a2e", color: "#fff", border: "1px solid #2a3a55", borderRadius: 6, padding: "6px 10px", marginTop: 4, boxSizing: "border-box" }}
+                      />
+                    </label>
+                    <label style={{ color: "#ccc", fontSize: 13 }}>
+                      Rabatt (z.B. 15%)
+                      <input
+                        value={p.discount}
+                        onChange={e => updatePartnerCard(i, "discount", e.target.value)}
+                        placeholder="z.B. 15%"
+                        style={{ display: "block", width: "100%", background: "#0e1a2e", color: "#fff", border: "1px solid #2a3a55", borderRadius: 6, padding: "6px 10px", marginTop: 4, boxSizing: "border-box" }}
+                      />
+                    </label>
+                    <label style={{ color: "#ccc", fontSize: 13 }}>
+                      Beschreibung
+                      <textarea
+                        value={p.desc}
+                        onChange={e => updatePartnerCard(i, "desc", e.target.value)}
+                        rows={3}
+                        placeholder="Kurze Beschreibung des Partnervorteils..."
+                        style={{ display: "block", width: "100%", background: "#0e1a2e", color: "#fff", border: "1px solid #2a3a55", borderRadius: 6, padding: "6px 10px", marginTop: 4, resize: "vertical", boxSizing: "border-box" }}
+                      />
+                    </label>
+                    <label style={{ color: "#ccc", fontSize: 13 }}>
+                      Akzentfarbe (HEX)
+                      <div style={{ display: "flex", gap: 8, alignItems: "center", marginTop: 4 }}>
+                        <input
+                          type="color"
+                          value={p.accent}
+                          onChange={e => updatePartnerCard(i, "accent", e.target.value)}
+                          style={{ width: 40, height: 36, border: "none", background: "none", cursor: "pointer", padding: 0 }}
+                        />
+                        <input
+                          value={p.accent}
+                          onChange={e => updatePartnerCard(i, "accent", e.target.value)}
+                          style={{ flex: 1, background: "#0e1a2e", color: "#fff", border: "1px solid #2a3a55", borderRadius: 6, padding: "6px 10px", boxSizing: "border-box" }}
+                        />
+                      </div>
+                    </label>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div style={{ textAlign: "center", marginTop: 24 }}>
+              <button
+                onClick={savePartnerCards}
+                disabled={partnerCardsSaving}
+                style={{ background: "var(--gold)", color: "#0a1a2a", border: "none", borderRadius: 6, padding: "10px 32px", fontWeight: 700, cursor: "pointer", fontSize: 15 }}
+              >
+                {partnerCardsSaving ? "Speichern..." : "Änderungen speichern"}
+              </button>
+            </div>
           </div>
         )}
 

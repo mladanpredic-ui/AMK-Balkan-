@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { txt } from "@/lib/translations";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 const allFeatures: Record<string, string[][]> = {
   sr: [
@@ -31,11 +33,7 @@ const allFeatures: Record<string, string[][]> = {
 };
 
 const periodLabel: Record<string, string> = {
-  sr: "/god.",
-  de: "/Jahr",
-  en: "/year",
-  fr: "/an",
-  ru: "/год",
+  sr: "/god.", de: "/Jahr", en: "/year", fr: "/an", ru: "/год",
 };
 
 const packages = [
@@ -52,72 +50,88 @@ const langOptions = [
   { code: "ru", label: "RU 🇷🇺" },
 ];
 
-const partners = [
+export interface PartnerCard {
+  name: string;
+  category: string;
+  discount: string;
+  icon: string;
+  desc: string;
+  color: string;
+  accent: string;
+}
+
+export const DEFAULT_PARTNERS: PartnerCard[] = [
   {
-    name: "GRAWE Serbia",
-    category: { sr: "Osiguranje", de: "Versicherung", en: "Insurance", fr: "Assurance", ru: "Страхование" },
+    name: "GRAWE SRBIJA",
+    category: "Versicherung / Osiguranje",
     discount: "15%",
     icon: "🛡️",
-    desc: {
-      sr: "Popust na sve vrste osiguranja – auto kasko, putno i životno osiguranje.",
-      de: "Rabatt auf alle Versicherungen – Kfz-Vollkasko, Reise- und Lebensversicherung.",
-      en: "Discount on all insurance types – car, travel and life insurance.",
-      fr: "Réduction sur toutes les assurances – auto, voyage et vie.",
-      ru: "Скидка на все виды страхования – авто, путешествия и жизнь.",
-    },
-    color: "#1a3a5c",
+    desc: "Sonderkonditionen auf alle GRAWE Versicherungen — Kasko, Reise- und Lebensversicherung.",
+    color: "#0d2137",
     accent: "#c5a059",
   },
   {
-    name: "KEmoimpex",
-    category: { sr: "Auto delovi & oprema", de: "Autoteile & Zubehör", en: "Car parts & accessories", fr: "Pièces & accessoires", ru: "Запчасти и аксессуары" },
+    name: "PLANETA GUMA",
+    category: "Reifenservice / Gume",
     discount: "10%",
-    icon: "🔧",
-    desc: {
-      sr: "Specijalni popust na auto delove, ulja, gume i opremu za vozilo.",
-      de: "Sonderrabatt auf Autoteile, Öle, Reifen und Fahrzeugzubehör.",
-      en: "Special discount on car parts, oils, tyres and vehicle accessories.",
-      fr: "Réduction spéciale sur les pièces, huiles, pneus et accessoires.",
-      ru: "Специальная скидка на запчасти, масла, шины и аксессуары.",
-    },
+    icon: "🔄",
+    desc: "Exklusiver Rabatt auf Reifen, Felgen, Montage und Auswuchten.",
     color: "#1a2a1a",
-    accent: "#5cb85c",
+    accent: "#27ae60",
   },
   {
-    name: "Balkan Tuning",
-    category: { sr: "Tuning & styling", de: "Tuning & Styling", en: "Tuning & styling", fr: "Tuning & style", ru: "Тюнинг и стайлинг" },
-    discount: "12%",
-    icon: "🏎️",
-    desc: {
-      sr: "Ekskluzivni popust na body kit, felne, sportske ispušne sisteme i sve tuning usluge.",
-      de: "Exklusiver Rabatt auf Body-Kit, Felgen, Sportauspuff und alle Tuning-Leistungen.",
-      en: "Exclusive discount on body kits, alloy wheels, sport exhaust and all tuning services.",
-      fr: "Réduction exclusive sur les body kits, jantes, échappement sport et tous les services tuning.",
-      ru: "Эксклюзивная скидка на обвесы, диски, спортивный выхлоп и тюнинг.",
-    },
-    color: "#2a1a1a",
-    accent: "#c0392b",
+    name: "AE MITROVIC",
+    category: "Chiptuning",
+    discount: "10%",
+    icon: "⚡",
+    desc: "Spezialrabatt auf Chiptuning, Motoroptimierung und Leistungssteigerung.",
+    color: "#2a1500",
+    accent: "#e67e22",
   },
   {
-    name: "EuroAuto Servis",
-    category: { sr: "Auto servis", de: "Kfz-Werkstatt", en: "Auto service", fr: "Garage auto", ru: "Автосервис" },
-    discount: "20%",
-    icon: "🔩",
-    desc: {
-      sr: "Popust na redovni servis, tehnički pregled, balansiranje i zamenu guma.",
-      de: "Rabatt auf Inspektion, Hauptuntersuchung, Wuchten und Reifenwechsel.",
-      en: "Discount on regular service, technical inspection, balancing and tyre change.",
-      fr: "Réduction sur l'entretien, le contrôle technique, l'équilibrage et le changement de pneus.",
-      ru: "Скидка на ТО, техосмотр, балансировку и замену шин.",
-    },
+    name: "VILJUSKARI ADAMOVIC",
+    category: "Stapler-Verleih / Renta viljuškara",
+    discount: "10%",
+    icon: "🏗️",
+    desc: "Vergünstigter Verleih von Gabelstaplern und Hubfahrzeugen für Mitglieder.",
     color: "#1a1a2a",
     accent: "#8e44ad",
+  },
+  {
+    name: "CARVERTICAL",
+    category: "Fahrzeughistorie / Istorija vozila",
+    discount: "10%",
+    icon: "🔍",
+    desc: "Rabatt auf detaillierte Fahrzeughistorie-Berichte — Unfälle, km-Stand, Vorbesitzer.",
+    color: "#0d1f2d",
+    accent: "#3498db",
+  },
+  {
+    name: "",
+    category: "",
+    discount: "",
+    icon: "➕",
+    desc: "",
+    color: "#1a1a1a",
+    accent: "#888",
   },
 ];
 
 export default function Home() {
   const [lang, setLang] = useState("sr");
   const [, navigate] = useLocation();
+  const [partners, setPartners] = useState<PartnerCard[]>(DEFAULT_PARTNERS);
+
+  useEffect(() => {
+    getDoc(doc(db, "config", "partnerCards")).then((snap) => {
+      if (snap.exists()) {
+        const data = snap.data();
+        if (Array.isArray(data.items) && data.items.length > 0) {
+          setPartners(data.items);
+        }
+      }
+    }).catch(() => {});
+  }, []);
 
   const t = txt[lang] || txt.sr;
   const features = allFeatures[lang] || allFeatures.sr;
@@ -128,11 +142,7 @@ export default function Home() {
       <header className="site-header">
         <div className="lang-nav">
           {langOptions.map((l) => (
-            <button
-              key={l.code}
-              className={`l-btn${lang === l.code ? " active" : ""}`}
-              onClick={() => setLang(l.code)}
-            >
+            <button key={l.code} className={`l-btn${lang === l.code ? " active" : ""}`} onClick={() => setLang(l.code)}>
               {l.label}
             </button>
           ))}
@@ -146,36 +156,19 @@ export default function Home() {
         <h2 className="section-title">{t.title}</h2>
         <div className="package-grid">
           {packages.map((pkg, i) => (
-            <div
-              key={pkg.id}
-              className="pkg-card"
-              onClick={() => navigate(`/register?pkg=${pkg.id}&lang=${lang}`)}
-            >
+            <div key={pkg.id} className="pkg-card" onClick={() => navigate(`/register?pkg=${pkg.id}&lang=${lang}`)}>
               <div className="pkg-badge">{pkg.id.toUpperCase()}</div>
-              <div className="pkg-price">
-                {pkg.price}€<span>{period}</span>
-              </div>
+              <div className="pkg-price">{pkg.price}€<span>{period}</span></div>
               <ul className="pkg-features">
-                {(features[i] || []).map((f, j) => (
-                  <li key={j}>{f}</li>
-                ))}
+                {(features[i] || []).map((f, j) => <li key={j}>{f}</li>)}
               </ul>
-              <button className={`btn-select${pkg.gold ? " gold" : ""}`}>
-                {t.select}
-              </button>
+              <button className={`btn-select${pkg.gold ? " gold" : ""}`}>{t.select}</button>
             </div>
           ))}
         </div>
-
         <div style={{ textAlign: "center", marginTop: "30px" }}>
-          <a
-            href="/login"
-            onClick={(e) => {
-              e.preventDefault();
-              navigate("/login");
-            }}
-            style={{ color: "var(--gold)", fontWeight: "bold", textDecoration: "none" }}
-          >
+          <a href="/login" onClick={(e) => { e.preventDefault(); navigate("/login"); }}
+            style={{ color: "var(--gold)", fontWeight: "bold", textDecoration: "none" }}>
             {t.login}
           </a>
         </div>
@@ -186,9 +179,9 @@ export default function Home() {
           <h2 className="section-title">{t.partnersTitle}</h2>
           <p className="partners-desc">{t.partnersDesc}</p>
         </div>
-        <div className="partners-grid">
-          {partners.map((p) => (
-            <div key={p.name} className="partner-card">
+        <div className="partners-grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))" }}>
+          {partners.filter(p => p.name).map((p, i) => (
+            <div key={i} className="partner-card">
               <div className="partner-top" style={{ borderColor: p.accent }}>
                 <span className="partner-icon">{p.icon}</span>
                 <div className="partner-badge" style={{ color: p.accent, borderColor: p.accent }}>
@@ -197,16 +190,14 @@ export default function Home() {
               </div>
               <div className="partner-body">
                 <h3 className="partner-name">{p.name}</h3>
-                <span className="partner-category">
-                  {p.category[lang as keyof typeof p.category] || p.category.en}
-                </span>
-                <div className="partner-discount" style={{ color: p.accent }}>
-                  <span className="discount-label">{t.discount}</span>
-                  <span className="discount-value">{p.discount}</span>
-                </div>
-                <p className="partner-desc">
-                  {p.desc[lang as keyof typeof p.desc] || p.desc.en}
-                </p>
+                {p.category && <span className="partner-category">{p.category}</span>}
+                {p.discount && (
+                  <div className="partner-discount" style={{ color: p.accent }}>
+                    <span className="discount-label">{t.discount}</span>
+                    <span className="discount-value">{p.discount}</span>
+                  </div>
+                )}
+                {p.desc && <p className="partner-desc">{p.desc}</p>}
               </div>
             </div>
           ))}
