@@ -241,10 +241,10 @@ export default function Home() {
             <span className="portal-arrow">→</span>
           </button>
 
-          <button className="portal-card" onClick={() => navigate("/admin")}>
+          <button className="portal-card" onClick={() => navigate("/agenten")}>
             <span className="portal-icon">👔</span>
             <strong className="portal-name">Vertriebsnetz</strong>
-            <span className="portal-sub">Agenten & Gründer</span>
+            <span className="portal-sub">Agenten-Portal</span>
             <span className="portal-arrow">→</span>
           </button>
 

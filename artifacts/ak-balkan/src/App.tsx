@@ -8,6 +8,7 @@ import Admin from "@/pages/Admin";
 import Partner from "@/pages/Partner";
 import PomocNaPutu from "@/pages/PomocNaPutu";
 import Agb from "@/pages/Agb";
+import Agenten from "@/pages/Agenten";
 import BalkanBackground from "@/components/BalkanBackground";
 
 function Router() {
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/partner" component={Partner} />
       <Route path="/pomocnaputu" component={PomocNaPutu} />
       <Route path="/agb" component={Agb} />
+      <Route path="/agenten" component={Agenten} />
       <Route>
         <div style={{ textAlign: "center", padding: "50px", color: "white" }}>
           <h2>404 - Stranica nije pronađena</h2>
