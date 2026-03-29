@@ -32,10 +32,12 @@ export default function Register() {
     em: "",
     lp: "",
     pw: "",
+    pw2: "",
     cl: "sr",
     agb: false,
     grawe: false,
   });
+  const [pwError, setPwError] = useState("");
 
   const t = txt[lang] || txt.sr;
 
@@ -53,6 +55,11 @@ export default function Register() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.agb) return;
+    if (form.pw !== form.pw2) {
+      setPwError("Passwörter stimmen nicht überein.");
+      return;
+    }
+    setPwError("");
     setLoading(true);
 
     const id = Math.floor(100000 + Math.random() * 900000).toString();
@@ -104,6 +111,8 @@ export default function Register() {
           <input id="em" type="email" placeholder={t.em} value={form.em} onChange={handleChange} required />
           <input id="lp" placeholder={t.lp} value={form.lp} onChange={handleChange} required />
           <input id="pw" type="password" placeholder={t.pw} value={form.pw} onChange={handleChange} required minLength={6} />
+          <input id="pw2" type="password" placeholder={t.pw2 || "Passwort bestätigen"} value={form.pw2} onChange={(e) => { handleChange(e); setPwError(""); }} required minLength={6} />
+          {pwError && <p style={{ color: "#e63946", fontSize: "0.8rem", marginTop: "-6px", marginBottom: "8px" }}>{pwError}</p>}
 
           <label>Paket:</label>
           <select value={pkg} onChange={(e) => setPkg(e.target.value)}>
