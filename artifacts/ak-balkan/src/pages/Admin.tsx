@@ -2,8 +2,15 @@ import { useState, useEffect } from "react";
 import {
   collection, onSnapshot, doc, updateDoc, deleteDoc, addDoc, serverTimestamp
 } from "firebase/firestore";
-import { signInWithEmailAndPassword, onAuthStateChanged, signOut } from "firebase/auth";
-import { db, auth } from "@/lib/firebase";
+import { signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, sendPasswordResetEmail, getAuth } from "firebase/auth";
+import { initializeApp, getApps } from "firebase/app";
+import { db, auth, firebaseConfig } from "@/lib/firebase";
+
+function getSecondaryAuth() {
+  const existing = getApps().find((a) => a.name === "partnerInvite");
+  const app = existing || initializeApp(firebaseConfig, "partnerInvite");
+  return getAuth(app);
+}
 
 interface Member {
   id: string;
@@ -114,7 +121,9 @@ export default function Admin() {
 
   // Partner form
   const [showPartnerForm, setShowPartnerForm] = useState(false);
-  const [partnerForm, setPartnerForm] = useState({ name: "", type: "Abschleppdienst", city: "", phone: "", address: "", coverage: "" });
+  const [partnerForm, setPartnerForm] = useState({ name: "", type: "Abschleppdienst", city: "", phone: "", address: "", coverage: "", email: "" });
+  const [partnerSaving, setPartnerSaving] = useState(false);
+  const [partnerMsg, setPartnerMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (user) => {
@@ -276,14 +285,63 @@ export default function Admin() {
   };
 
   const addPartner = async () => {
-    if (!partnerForm.name || !partnerForm.city) return;
+    if (!partnerForm.name || !partnerForm.city) {
+      setPartnerMsg({ type: "error", text: "Bitte Name und Stadt ausfüllen." });
+      return;
+    }
+    setPartnerSaving(true);
+    setPartnerMsg(null);
+
     if (isDemo) {
       setPartners((p) => [...p, { id: Date.now().toString(), ...partnerForm, status: "aktiv" }]);
-    } else {
-      await addDoc(collection(db, "service_partners"), { ...partnerForm, status: "aktiv", createdAt: serverTimestamp() });
+      setPartnerForm({ name: "", type: "Abschleppdienst", city: "", phone: "", address: "", coverage: "", email: "" });
+      setShowPartnerForm(false);
+      setPartnerSaving(false);
+      return;
     }
-    setPartnerForm({ name: "", type: "Abschleppdienst", city: "", phone: "", address: "", coverage: "" });
-    setShowPartnerForm(false);
+
+    try {
+      let uid: string | null = null;
+
+      // If email provided → create Firebase Auth account + send invite email
+      if (partnerForm.email.trim()) {
+        try {
+          const secondaryAuth = getSecondaryAuth();
+          const tempPassword = Math.random().toString(36).slice(-10) + "A1!";
+          const cred = await createUserWithEmailAndPassword(secondaryAuth, partnerForm.email.trim(), tempPassword);
+          uid = cred.user.uid;
+          await sendPasswordResetEmail(secondaryAuth, partnerForm.email.trim());
+          await signOut(secondaryAuth);
+        } catch (authErr: any) {
+          if (authErr.code === "auth/email-already-in-use") {
+            setPartnerMsg({ type: "error", text: `Diese E-Mail existiert bereits in Firebase. Partner trotzdem gespeichert (ohne Login-Zugang).` });
+          } else {
+            throw authErr;
+          }
+        }
+      }
+
+      await addDoc(collection(db, "service_partners"), {
+        ...partnerForm,
+        email: partnerForm.email.trim(),
+        uid: uid || null,
+        status: "aktiv",
+        inviteSent: !!uid,
+        createdAt: serverTimestamp(),
+      });
+
+      setPartnerMsg({
+        type: "success",
+        text: uid
+          ? `✅ ${partnerForm.name} gespeichert! Einladungs-E-Mail wurde an ${partnerForm.email} gesendet — Partner kann sein Passwort selbst setzen.`
+          : `✅ ${partnerForm.name} gespeichert (ohne E-Mail-Zugang).`,
+      });
+      setPartnerForm({ name: "", type: "Abschleppdienst", city: "", phone: "", address: "", coverage: "", email: "" });
+    } catch (err: any) {
+      setPartnerMsg({ type: "error", text: `Fehler: ${err.message || "Unbekannter Fehler"}` });
+    } finally {
+      setPartnerSaving(false);
+    }
   };
 
   const deletePartner = async (id: string) => {
@@ -734,7 +792,9 @@ export default function Admin() {
 
             {showPartnerForm && (
               <div style={{ background: "#f8f9fa", borderRadius: "10px", padding: "20px", marginBottom: "20px", border: "1px solid #e9ecef" }}>
-                <h3 style={{ color: "#092e54", fontSize: "0.9rem", marginBottom: "14px", fontWeight: "700" }}>Neuer Dienstleister</h3>
+                <h3 style={{ color: "#092e54", fontSize: "0.9rem", marginBottom: "4px", fontWeight: "700" }}>Neuer Dienstleister</h3>
+                <p style={{ fontSize: "0.78rem", color: "#888", marginBottom: "14px" }}>Mit E-Mail: Partner erhält automatisch eine Einladung und setzt sein Passwort selbst.</p>
+
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "10px" }}>
                   <input style={inp} placeholder="Name des Unternehmens *" value={partnerForm.name} onChange={(e) => setPartnerForm(p => ({ ...p, name: e.target.value }))} />
                   <select style={inp} value={partnerForm.type} onChange={(e) => setPartnerForm(p => ({ ...p, type: e.target.value }))}>
@@ -745,9 +805,41 @@ export default function Admin() {
                   <input style={inp} placeholder="Adresse" value={partnerForm.address} onChange={(e) => setPartnerForm(p => ({ ...p, address: e.target.value }))} />
                   <input style={inp} placeholder="Abdeckungsgebiet (z.B. Beograd + 50km)" value={partnerForm.coverage} onChange={(e) => setPartnerForm(p => ({ ...p, coverage: e.target.value }))} />
                 </div>
+
+                {/* Email invite field */}
+                <div style={{ marginBottom: "14px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "6px" }}>
+                    <span style={{ fontSize: "0.78rem", color: "#092e54", fontWeight: "700" }}>📧 E-Mail-Einladung (optional)</span>
+                    <span style={{ background: "#e8f5e9", color: "#27ae60", padding: "2px 8px", borderRadius: "10px", fontSize: "0.7rem", fontWeight: "700" }}>EMPFOHLEN</span>
+                  </div>
+                  <input
+                    style={{ ...inp, borderColor: "#27ae60", borderWidth: "1.5px" }}
+                    type="email"
+                    placeholder="partner@email.com — Partner erhält Einladungs-E-Mail"
+                    value={partnerForm.email}
+                    onChange={(e) => setPartnerForm(p => ({ ...p, email: e.target.value }))}
+                  />
+                  <p style={{ fontSize: "0.72rem", color: "#888", marginTop: "5px" }}>
+                    Firebase sendet automatisch eine E-Mail mit Link zum Passwort setzen. Der Partner kann sich danach einloggen.
+                  </p>
+                </div>
+
+                {/* Feedback */}
+                {partnerMsg && (
+                  <div style={{ padding: "12px 16px", borderRadius: "8px", marginBottom: "12px", fontSize: "0.83rem", fontWeight: "600", background: partnerMsg.type === "success" ? "#e8f5e9" : "#fdecea", color: partnerMsg.type === "success" ? "#1b5e20" : "#b71c1c", border: `1px solid ${partnerMsg.type === "success" ? "#a5d6a7" : "#ef9a9a"}` }}>
+                    {partnerMsg.text}
+                  </div>
+                )}
+
                 <div style={{ display: "flex", gap: "8px" }}>
-                  <button onClick={addPartner} style={{ padding: "9px 20px", background: "#27ae60", color: "white", border: "none", borderRadius: "7px", fontWeight: "700", cursor: "pointer", fontSize: "0.83rem" }}>Speichern</button>
-                  <button onClick={() => setShowPartnerForm(false)} style={{ padding: "9px 16px", background: "#eee", color: "#555", border: "none", borderRadius: "7px", cursor: "pointer", fontSize: "0.83rem" }}>Abbrechen</button>
+                  <button
+                    onClick={addPartner}
+                    disabled={partnerSaving}
+                    style={{ padding: "10px 22px", background: partnerSaving ? "#aaa" : "#27ae60", color: "white", border: "none", borderRadius: "7px", fontWeight: "700", cursor: partnerSaving ? "not-allowed" : "pointer", fontSize: "0.83rem" }}
+                  >
+                    {partnerSaving ? "⏳ Wird gespeichert..." : "💾 Speichern & Einladen"}
+                  </button>
+                  <button onClick={() => { setShowPartnerForm(false); setPartnerMsg(null); }} style={{ padding: "10px 16px", background: "#eee", color: "#555", border: "none", borderRadius: "7px", cursor: "pointer", fontSize: "0.83rem" }}>Abbrechen</button>
                 </div>
               </div>
             )}
@@ -777,9 +869,12 @@ export default function Admin() {
                         {p.city && <div>📍 {p.city}{p.address ? ` — ${p.address}` : ""}</div>}
                         {p.phone && <div>📞 {p.phone}</div>}
                         {p.coverage && <div>🗺️ {p.coverage}</div>}
+                        {(p as any).email && <div>📧 {(p as any).email}</div>}
                       </div>
-                      <div style={{ marginTop: "10px" }}>
+                      <div style={{ marginTop: "10px", display: "flex", gap: "6px", flexWrap: "wrap" }}>
                         <span style={{ background: "#d4edda", color: "#155724", padding: "3px 8px", borderRadius: "20px", fontSize: "11px", fontWeight: "bold" }}>● AKTIV</span>
+                        {(p as any).inviteSent && <span style={{ background: "#e3f2fd", color: "#0d47a1", padding: "3px 8px", borderRadius: "20px", fontSize: "11px", fontWeight: "bold" }}>✉ Eingeladen</span>}
+                        {(p as any).uid && <span style={{ background: "#f3e5f5", color: "#6a1b9a", padding: "3px 8px", borderRadius: "20px", fontSize: "11px", fontWeight: "bold" }}>🔑 Login-Zugang</span>}
                       </div>
                     </div>
                   );

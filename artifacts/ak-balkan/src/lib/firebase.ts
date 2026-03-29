@@ -17,6 +17,7 @@ if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
   console.error("Firebase-Konfiguration fehlt! Bitte VITE_FIREBASE_* Umgebungsvariablen setzen.");
 }
 
+export { firebaseConfig };
 export const app  = initializeApp(firebaseConfig);
 export const db   = getFirestore(app);
 export const auth = getAuth(app);
