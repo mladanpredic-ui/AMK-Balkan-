@@ -38,6 +38,7 @@ interface Agent {
   totalSales: number;
   totalCommission: number;
   status: string;
+  salesId?: string;
   createdAt?: string;
 }
 
@@ -210,7 +211,7 @@ export default function Admin() {
           id: d.id, name: a.name || "", email: a.email || "", phone: a.phone || "",
           region: a.region || "", commissionRate: a.commissionRate || 10,
           totalSales: a.totalSales || 0, totalCommission: a.totalCommission || 0,
-          status: a.status || "aktiv",
+          status: a.status || "aktiv", salesId: a.salesId || "",
         });
       });
       setAgents(list);
@@ -306,10 +307,11 @@ export default function Admin() {
 
   const addAgent = async () => {
     if (!agentForm.name || !agentForm.email) return;
+    const salesId = "AK-" + Math.floor(10000 + Math.random() * 90000).toString();
     if (isDemo) {
-      setAgents((p) => [...p, { id: Date.now().toString(), ...agentForm, totalSales: 0, totalCommission: 0, status: "aktiv" }]);
+      setAgents((p) => [...p, { id: Date.now().toString(), ...agentForm, salesId, totalSales: 0, totalCommission: 0, status: "aktiv" }]);
     } else {
-      await addDoc(collection(db, "agents"), { ...agentForm, totalSales: 0, totalCommission: 0, status: "aktiv", createdAt: serverTimestamp() });
+      await addDoc(collection(db, "agents"), { ...agentForm, salesId, totalSales: 0, totalCommission: 0, status: "aktiv", createdAt: serverTimestamp() });
     }
     setAgentForm({ name: "", email: "", phone: "", region: "", commissionRate: 10 });
     setShowAgentForm(false);
@@ -783,7 +785,7 @@ export default function Admin() {
                 <table style={{ width: "100%", borderCollapse: "collapse" }}>
                   <thead>
                     <tr style={{ background: "#f8f9fa" }}>
-                      {["Name", "E-Mail", "Telefon", "Region", "Provision", "Verkäufe", "Provision €", "Aktion"].map((h) => (
+                      {["Sales-ID", "Name", "E-Mail", "Telefon", "Region", "Provision", "Verkäufe", "Aktion"].map((h) => (
                         <th key={h} style={{ padding: "11px 12px", borderBottom: "2px solid #eee", textAlign: "left", fontSize: "0.72rem", color: "#092e54", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.5px" }}>{h}</th>
                       ))}
                     </tr>
@@ -791,6 +793,9 @@ export default function Admin() {
                   <tbody>
                     {agents.map((a) => (
                       <tr key={a.id} style={{ borderBottom: "1px solid #f0f0f0" }}>
+                        <td style={{ padding: "11px 12px" }}>
+                          <span style={{ background: "#092e54", color: "#c5a059", padding: "4px 10px", borderRadius: "5px", fontWeight: "800", fontSize: "12px", fontFamily: "monospace", letterSpacing: 1 }}>{a.salesId || "—"}</span>
+                        </td>
                         <td style={{ padding: "11px 12px", fontWeight: "700", fontSize: "0.85rem", color: "#092e54" }}>{a.name}</td>
                         <td style={{ padding: "11px 12px", fontSize: "0.82rem", color: "#555" }}>{a.email}</td>
                         <td style={{ padding: "11px 12px", fontSize: "0.82rem", color: "#555" }}>{a.phone || "—"}</td>
@@ -799,7 +804,6 @@ export default function Admin() {
                           <span style={{ background: "#e8f5e9", color: "#27ae60", padding: "3px 8px", borderRadius: "4px", fontWeight: "700", fontSize: "12px" }}>{a.commissionRate}%</span>
                         </td>
                         <td style={{ padding: "11px 12px", fontWeight: "700", color: "#092e54" }}>{a.totalSales}</td>
-                        <td style={{ padding: "11px 12px", fontWeight: "800", color: "#c5a059" }}>{a.totalCommission.toFixed(2)}€</td>
                         <td style={{ padding: "11px 12px" }}>
                           <button onClick={() => deleteAgent(a.id)} style={{ padding: "5px 9px", background: "#800020", color: "white", border: "none", borderRadius: "6px", fontWeight: "bold", cursor: "pointer", fontSize: "11px" }}>✕</button>
                         </td>

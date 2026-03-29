@@ -166,7 +166,7 @@ export default function Home() {
           <div className="header-right">
             <button
               className="header-login-btn"
-              onClick={() => navigate(`/login?lang=${lang}`)}
+              onClick={() => navigate(`/anmelden?lang=${lang}`)}
             >
               <span className="header-login-icon">🔑</span>
               <span className="header-login-label">{t.login}</span>
@@ -180,7 +180,7 @@ export default function Home() {
         <h2 className="section-title">{t.title}</h2>
         <div className="package-grid">
           {packages.map((pkg, i) => (
-            <div key={pkg.id} className="pkg-card" onClick={() => navigate(`/register?pkg=${pkg.id}&lang=${lang}`)}>
+            <div key={pkg.id} className="pkg-card" onClick={() => navigate(`/registrieren?pkg=${pkg.id}&lang=${lang}`)}>
               <div className="pkg-badge">{pkg.id.toUpperCase()}</div>
               <div className="pkg-price">{pkg.price}<span className="pkg-currency">{pkg.currency}</span><span>{period}</span></div>
               <ul className="pkg-features">
@@ -227,14 +227,14 @@ export default function Home() {
         <h3 className="portals-title">Portali / Portale</h3>
         <div className="portals-grid">
 
-          <button className="portal-card" onClick={() => navigate("/partner")}>
+          <button className="portal-card" onClick={() => navigate("/dienstleister")}>
             <span className="portal-icon">🔧</span>
             <strong className="portal-name">Servicepartner</strong>
             <span className="portal-sub">Dienstleister-Portal</span>
             <span className="portal-arrow">→</span>
           </button>
 
-          <button className="portal-card" onClick={() => navigate("/pomocnaputu")}>
+          <button className="portal-card" onClick={() => navigate("/pannendienst")}>
             <span className="portal-icon">🚗</span>
             <strong className="portal-name">Pannendienst</strong>
             <span className="portal-sub">Fahrer-Portal</span>

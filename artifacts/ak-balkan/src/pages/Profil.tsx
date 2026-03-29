@@ -139,7 +139,7 @@ export default function Profil() {
     }
   };
 
-  const handleLogout = () => { localStorage.removeItem("currentUser"); navigate("/login"); };
+  const handleLogout = () => { localStorage.removeItem("currentUser"); navigate("/anmelden"); };
 
   if (loading) return (
     <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center" }}>

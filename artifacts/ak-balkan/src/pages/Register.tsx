@@ -13,9 +13,9 @@ const langOptions = [
 ];
 
 const PKG_PRICES: Record<string, number> = {
-  Moto: 39,
-  Auto: 89,
-  Premium: 159,
+  Moto: 4200,
+  Auto: 9000,
+  Premium: 14000,
 };
 
 export default function Register() {
@@ -25,6 +25,7 @@ export default function Register() {
 
   const [lang, setLang] = useState(params.get("lang") || "sr");
   const [pkg, setPkg] = useState(params.get("pkg") || "Auto");
+  const agentSalesId = params.get("agent") || "";
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     fn: "",
@@ -41,8 +42,8 @@ export default function Register() {
 
   const t = txt[lang] || txt.sr;
 
-  const basePrice = PKG_PRICES[pkg] || 89;
-  const finalPrice = form.grawe ? Math.round(basePrice * 0.9 * 100) / 100 : basePrice;
+  const basePrice = PKG_PRICES[pkg] || 9000;
+  const finalPrice = form.grawe ? Math.round(basePrice * 0.9) : basePrice;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const target = e.target as HTMLInputElement;
@@ -77,6 +78,7 @@ export default function Register() {
         isGraweCustomer: form.grawe,
         finalPrice: finalPrice,
         basePrice: basePrice,
+        ...(agentSalesId ? { agentSalesId } : {}),
         createdAt: serverTimestamp(),
       });
       navigate(
@@ -114,11 +116,16 @@ export default function Register() {
           <input id="pw2" type="password" placeholder={t.pw2 || "Passwort bestätigen"} value={form.pw2} onChange={(e) => { handleChange(e); setPwError(""); }} required minLength={6} />
           {pwError && <p style={{ color: "#e63946", fontSize: "0.8rem", marginTop: "-6px", marginBottom: "8px" }}>{pwError}</p>}
 
+          {agentSalesId && (
+            <div style={{ background: "rgba(197,160,89,0.1)", border: "1px solid rgba(197,160,89,0.4)", borderRadius: 8, padding: "8px 14px", marginBottom: 4, fontSize: "0.8rem", color: "var(--gold)" }}>
+              👔 Empfohlen von Agent: <strong>{agentSalesId}</strong>
+            </div>
+          )}
           <label>Paket:</label>
           <select value={pkg} onChange={(e) => setPkg(e.target.value)}>
-            <option value="Moto">MOTO (39€)</option>
-            <option value="Auto">AUTO (89€)</option>
-            <option value="Premium">PREMIUM (159€)</option>
+            <option value="Moto">MOTO (4.200 RSD)</option>
+            <option value="Auto">AUTO (9.000 RSD)</option>
+            <option value="Premium">PREMIUM (14.000 RSD)</option>
           </select>
 
           <label id="l-lng">{t.lng}</label>
@@ -170,10 +177,10 @@ export default function Register() {
                 </div>
                 <div style={{ marginTop: "8px", display: "flex", alignItems: "baseline", gap: "10px" }}>
                   <span style={{ color: "rgba(255,255,255,0.35)", textDecoration: "line-through", fontSize: "0.9rem" }}>
-                    {basePrice}€
+                    {basePrice.toLocaleString("de-DE")} RSD
                   </span>
                   <span style={{ color: "#c5a059", fontWeight: "800", fontSize: "1.3rem" }}>
-                    {finalPrice}€
+                    {finalPrice.toLocaleString("de-DE")} RSD
                   </span>
                   <span style={{ color: "rgba(255,255,255,0.4)", fontSize: "0.75rem" }}>/ {t.grawePrice}</span>
                 </div>

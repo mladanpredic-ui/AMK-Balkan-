@@ -13,6 +13,7 @@ interface Agent {
   totalSales: number;
   totalCommission: number;
   status: string;
+  salesId?: string;
 }
 
 interface Member {
@@ -23,7 +24,7 @@ interface Member {
   finalPrice: number;
   status: string;
   createdAt?: { seconds: number };
-  agentEmail?: string;
+  agentSalesId?: string;
 }
 
 export default function Agenten() {
@@ -35,6 +36,7 @@ export default function Agenten() {
   const [agent, setAgent] = useState<Agent | null>(null);
   const [loading, setLoading] = useState(false);
   const [members, setMembers] = useState<Member[]>([]);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (u) => {
@@ -70,6 +72,7 @@ export default function Agenten() {
             totalSales: a.totalSales || 0,
             totalCommission: a.totalCommission || 0,
             status: a.status || "aktiv",
+            salesId: a.salesId || "",
           });
         } else {
           setAgent(null);
@@ -83,8 +86,16 @@ export default function Agenten() {
 
     fetchAgent();
 
-    // Load referred members
-    const mq = query(collection(db, "users"), where("agentEmail", "==", user.email));
+    // Load referred members (by agentSalesId — set on registration via ?agent=SALESID)
+    // We fetch after agent is loaded; use agentSalesId stored on user records
+    // Members loaded after agent is available (see second useEffect below)
+    return () => {};
+  }, [user]);
+
+  // Load members by salesId once agent is fetched
+  useEffect(() => {
+    if (!agent?.salesId) return;
+    const mq = query(collection(db, "users"), where("agentSalesId", "==", agent.salesId));
     const unsub = onSnapshot(mq, (snap) => {
       const list: Member[] = [];
       snap.forEach((d) => {
@@ -97,13 +108,13 @@ export default function Agenten() {
           finalPrice: u.finalPrice || 0,
           status: u.status || "",
           createdAt: u.createdAt,
-          agentEmail: u.agentEmail || "",
+          agentSalesId: u.agentSalesId || "",
         });
       });
       setMembers(list);
     });
     return () => unsub();
-  }, [user]);
+  }, [agent?.salesId]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -208,7 +219,7 @@ export default function Agenten() {
     <div style={{ maxWidth: 900, margin: "0 auto", padding: "32px 20px 60px" }}>
 
       {/* Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 32, flexWrap: "wrap", gap: 12 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 24, flexWrap: "wrap", gap: 12 }}>
         <div>
           <p style={{ color: "rgba(255,255,255,0.4)", fontSize: "0.75rem", margin: "0 0 4px", letterSpacing: 2 }}>AGENTEN-PORTAL</p>
           <h1 style={{ color: "var(--gold)", fontFamily: "'Cinzel Decorative', serif", fontSize: "1.1rem", letterSpacing: 2, margin: 0 }}>
@@ -227,6 +238,34 @@ export default function Agenten() {
           Abmelden
         </button>
       </div>
+
+      {/* Empfehlungslink */}
+      {agent.salesId && (
+        <div style={{ background: "rgba(197,160,89,0.08)", border: "1px solid rgba(197,160,89,0.35)", borderRadius: 12, padding: "18px 20px", marginBottom: 24 }}>
+          <p style={{ color: "rgba(255,255,255,0.4)", fontSize: "0.7rem", letterSpacing: 2, margin: "0 0 10px", fontWeight: 600 }}>IHRE SALES-ID & EMPFEHLUNGSLINK</p>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+            <div style={{ background: "rgba(197,160,89,0.15)", border: "1px solid rgba(197,160,89,0.5)", borderRadius: 8, padding: "8px 16px", fontFamily: "monospace", fontWeight: 800, color: "var(--gold)", fontSize: "1.1rem", letterSpacing: 2 }}>
+              {agent.salesId}
+            </div>
+            <div style={{ flex: 1, minWidth: 200, background: "#0a1a2a", border: "1px solid #1e3050", borderRadius: 8, padding: "8px 14px", fontFamily: "monospace", fontSize: "0.78rem", color: "#7aacdc", overflowX: "auto", whiteSpace: "nowrap" }}>
+              {`${window.location.origin}/registrieren?agent=${agent.salesId}`}
+            </div>
+            <button
+              onClick={() => {
+                navigator.clipboard.writeText(`${window.location.origin}/registrieren?agent=${agent.salesId}`);
+                setLinkCopied(true);
+                setTimeout(() => setLinkCopied(false), 2000);
+              }}
+              style={{ background: linkCopied ? "#27ae60" : "var(--gold)", color: "#0a1a2a", border: "none", borderRadius: 8, padding: "9px 18px", fontWeight: 700, fontSize: "0.8rem", cursor: "pointer", letterSpacing: 0.5, whiteSpace: "nowrap", transition: "background 0.2s" }}
+            >
+              {linkCopied ? "✓ Kopiert!" : "📋 Link kopieren"}
+            </button>
+          </div>
+          <p style={{ color: "rgba(255,255,255,0.3)", fontSize: "0.72rem", margin: "10px 0 0" }}>
+            Teilen Sie diesen Link mit potenziellen Mitgliedern — Neuzugänge werden automatisch Ihrem Konto zugeordnet.
+          </p>
+        </div>
+      )}
 
       {/* Stats */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14, marginBottom: 28 }}>
@@ -255,7 +294,7 @@ export default function Agenten() {
           <div style={{ padding: "50px 20px", textAlign: "center", color: "rgba(255,255,255,0.3)" }}>
             <div style={{ fontSize: "2.5rem", marginBottom: 12 }}>👥</div>
             <p style={{ margin: 0, fontSize: "0.85rem" }}>Noch keine geworbenen Mitglieder erfasst.</p>
-            <p style={{ margin: "8px 0 0", fontSize: "0.75rem", opacity: 0.6 }}>Bei der Registrierung muss Ihre E-Mail als Agent eingetragen sein.</p>
+            <p style={{ margin: "8px 0 0", fontSize: "0.75rem", opacity: 0.6 }}>Teilen Sie Ihren Empfehlungslink — neue Registrierungen werden automatisch zugeordnet.</p>
           </div>
         ) : (
           <table style={{ width: "100%", borderCollapse: "collapse" }}>
