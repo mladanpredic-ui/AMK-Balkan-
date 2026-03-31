@@ -22,6 +22,8 @@ interface SosData {
   package?: string;
   panneLabel?: string;
   driverDistanceKm?: number;
+  driverAirKm?: number;
+  driverEtaMin?: number;
 }
 
 interface DriverData {
@@ -422,7 +424,8 @@ export default function PomocNaPutu() {
                 { label: "Paket", value: incomingCall.data.package ?? "—" },
                 { label: "Panne", value: incomingCall.data.panneLabel ?? "—" },
                 { label: "Kennzeichen", value: incomingCall.data.plate ?? "—" },
-                { label: "Entfernung", value: incomingCall.data.driverDistanceKm != null ? `${incomingCall.data.driverDistanceKm} km` : "—" },
+                { label: "Fahrstrecke", value: incomingCall.data.driverDistanceKm != null ? `${incomingCall.data.driverDistanceKm} km` : "—" },
+                { label: "Fahrzeit (ETA)", value: incomingCall.data.driverEtaMin != null ? `ca. ${incomingCall.data.driverEtaMin} Min.` : "—" },
               ].map(r => (
                 <div key={r.label} style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: "1px solid #f5f5f5" }}>
                   <span style={{ color: "#888", fontSize: "0.82rem" }}>{r.label}</span>

@@ -33,9 +33,9 @@ export async function ensureAuth() {
   }
 }
 
-// ── Haversine-Distanz in km ──────────────────────────────────────────────────
-export function haversineKm(
-  lat1: number, lng1: number, lat2: number, lng2: number
+// ── Haversine-Luftlinie in km ────────────────────────────────────────────────
+function haversineKm(
+  lat1: number, lng1: number, lat2: number, lng2: number,
 ): number {
   const R = 6371;
   const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -47,7 +47,39 @@ export function haversineKm(
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-// ── Nächsten Fahrer zuweisen ────────────────────────────────────────────────
+// ── Echte Fahrzeit via OSRM ─────────────────────────────────────────────────
+interface RouteResult {
+  durationSec: number;
+  distanceKm: number;
+}
+
+async function routeByRoad(
+  fromLat: number, fromLng: number,
+  toLat: number,   toLng: number,
+): Promise<RouteResult> {
+  try {
+    const url =
+      `https://router.project-osrm.org/route/v1/driving/` +
+      `${fromLng},${fromLat};${toLng},${toLat}?overview=false`;
+    const res  = await fetch(url, { signal: AbortSignal.timeout(6_000) });
+    const json = await res.json() as {
+      code: string;
+      routes?: { duration: number; distance: number }[];
+    };
+    if (json.code === "Ok" && json.routes && json.routes.length > 0) {
+      return {
+        durationSec: json.routes[0]!.duration,
+        distanceKm:  Math.round(json.routes[0]!.distance / 1000),
+      };
+    }
+  } catch (e) {
+    logger.warn({ e }, "OSRM nicht erreichbar — Haversine-Schätzung");
+  }
+  const km = haversineKm(fromLat, fromLng, toLat, toLng);
+  return { durationSec: km / 70 * 3600, distanceKm: Math.round(km) };
+}
+
+// ── Nächsten Fahrer dispatchen ───────────────────────────────────────────────
 export async function dispatchSos(
   callId: string,
   sosLat: number,
@@ -59,64 +91,84 @@ export async function dispatchSos(
 
   const q = query(
     collection(db, "users"),
-    where("role", "==", "driver"),
+    where("role",        "==", "driver"),
     where("isAvailable", "==", true),
   );
   const snap = await getDocs(q);
 
-  const drivers = snap.docs
+  // Haversine-Vorfilter ≤ 150 km
+  const candidates = snap.docs
     .map(d => ({ docId: d.id, ...(d.data() as Record<string, unknown>) }))
     .filter(d => !triedDriverIds.includes(d.docId))
     .filter(d => typeof d.driverLat === "number" && typeof d.driverLng === "number")
-    .sort((a, b) =>
-      haversineKm(sosLat, sosLng, a.driverLat as number, a.driverLng as number) -
-      haversineKm(sosLat, sosLng, b.driverLat as number, b.driverLng as number)
-    );
+    .map(d => ({
+      ...d,
+      airKm: haversineKm(sosLat, sosLng, d.driverLat as number, d.driverLng as number),
+    }))
+    .filter(d => d.airKm <= 150)
+    .sort((a, b) => a.airKm - b.airKm)
+    .slice(0, 10);
 
-  if (drivers.length === 0) {
+  if (candidates.length === 0) {
     await updateDoc(doc(db, "sos_calls", callId), {
-      status: "NEMA_VOZACA",
-      dispatchNote: "Kein verfügbarer Fahrer in der Nähe.",
+      status:       "NEMA_VOZACA",
+      dispatchNote: "Kein verfügbarer Fahrer in der Nähe (≤ 150 km).",
     });
     logger.warn({ callId }, "SOS: kein Fahrer verfügbar");
     return null;
   }
 
-  const nearest = drivers[0]!;
-  const distKm = Math.round(
-    haversineKm(sosLat, sosLng, nearest.driverLat as number, nearest.driverLng as number)
+  // Echte Fahrzeiten parallel via OSRM
+  const routed = await Promise.all(
+    candidates.map(async d => {
+      const route = await routeByRoad(
+        d.driverLat as number, d.driverLng as number,
+        sosLat, sosLng,
+      );
+      return { ...d, ...route };
+    }),
   );
+
+  routed.sort((a, b) => a.durationSec - b.durationSec);
+
+  const nearest = routed[0]!;
   const driverName = nearest.firstName
     ? `${nearest.firstName} ${nearest.lastName ?? ""}`.trim()
     : (nearest.memberID as string) ?? nearest.docId;
+  const etaMin = Math.ceil(nearest.durationSec / 60);
 
   await updateDoc(doc(db, "sos_calls", callId), {
-    status: "DISPATCHED",
-    assignedDriverId: nearest.docId,
+    status:             "DISPATCHED",
+    assignedDriverId:   nearest.docId,
     assignedDriverName: driverName,
-    dispatchedAt: serverTimestamp(),
+    dispatchedAt:       serverTimestamp(),
     triedDriverIds,
-    driverDistanceKm: distKm,
+    driverDistanceKm:   nearest.distanceKm,
+    driverAirKm:        Math.round(nearest.airKm),
+    driverEtaMin:       etaMin,
     timeoutMinutes,
   });
 
   await updateDoc(doc(db, "users", nearest.docId), {
-    pendingCallId: callId,
+    pendingCallId:    callId,
     pendingCallSince: serverTimestamp(),
   });
 
-  logger.info({ callId, driverId: nearest.docId, distKm }, "SOS dispatched");
+  logger.info(
+    { callId, driverId: nearest.docId, distanceKm: nearest.distanceKm, etaMin },
+    "SOS dispatched (Fahrzeit-optimiert)",
+  );
   return nearest.docId;
 }
 
-// ── Timeout abgelaufen: zum nächsten Fahrer ─────────────────────────────────
+// ── Reassign mit Schutz gegen Doppel-Aufruf ─────────────────────────────────
 export async function reassignSos(callId: string): Promise<void> {
   await ensureAuth();
 
   const callSnap = await getDoc(doc(db, "sos_calls", callId));
   if (!callSnap.exists()) return;
   const call = callSnap.data();
-  if (!call) return;
+  if (!call || call["status"] !== "DISPATCHED") return; // Doppel-Schutz
 
   const tried: string[] = [
     ...(call["triedDriverIds"] ?? []),
@@ -125,16 +177,22 @@ export async function reassignSos(callId: string): Promise<void> {
 
   if (call["assignedDriverId"]) {
     await updateDoc(doc(db, "users", call["assignedDriverId"] as string), {
-      pendingCallId: null,
+      pendingCallId:    null,
       pendingCallSince: null,
     });
   }
 
-  logger.info({ callId, tried }, "SOS: timeout → Weiterleitung");
-  await dispatchSos(callId, call["lat"] as number, call["lng"] as number, tried, call["timeoutMinutes"] ?? 5);
+  logger.info({ callId, tried }, "SOS: Timeout → nächsten Fahrer suchen");
+  await dispatchSos(
+    callId,
+    call["lat"] as number,
+    call["lng"] as number,
+    tried,
+    call["timeoutMinutes"] ?? 5,
+  );
 }
 
-// ── Hintergrund-Watcher: alle 30s nach abgelaufenen Dispatches suchen ───────
+// ── Hintergrund-Watcher: alle 30s Timeouts prüfen ───────────────────────────
 export function startDispatchWatcher() {
   logger.info("SOS Dispatch-Watcher gestartet (Intervall: 30s)");
 
@@ -142,18 +200,15 @@ export function startDispatchWatcher() {
     try {
       await ensureAuth();
 
-      const q = query(
-        collection(db, "sos_calls"),
-        where("status", "==", "DISPATCHED"),
-      );
+      const q    = query(collection(db, "sos_calls"), where("status", "==", "DISPATCHED"));
       const snap = await getDocs(q);
 
       for (const d of snap.docs) {
-        const call = d.data();
+        const call        = d.data();
         const dispatchedAt: Timestamp | undefined = call["dispatchedAt"];
         if (!dispatchedAt) continue;
 
-        const ageMs = Date.now() - dispatchedAt.toMillis();
+        const ageMs     = Date.now() - dispatchedAt.toMillis();
         const timeoutMs = ((call["timeoutMinutes"] as number) ?? 5) * 60_000;
 
         if (ageMs >= timeoutMs) {
