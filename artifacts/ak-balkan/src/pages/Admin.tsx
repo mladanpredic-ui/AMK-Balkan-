@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import {
-  collection, onSnapshot, doc, updateDoc, deleteDoc, addDoc, serverTimestamp, setDoc, getDoc
+  collection, onSnapshot, doc, updateDoc, deleteDoc, addDoc, serverTimestamp, setDoc, getDoc, query, where
 } from "firebase/firestore";
 import { DEFAULT_PARTNERS, type PartnerCard } from "@/pages/Home";
 import { signInWithEmailAndPassword, onAuthStateChanged, signOut, createUserWithEmailAndPassword, sendPasswordResetEmail, getAuth } from "firebase/auth";
@@ -89,12 +89,33 @@ const DEMO_PARTNERS: ServicePartner[] = [
   { id: "p3", name: "Pannenhilfe Niš", type: "Pannenhilfe", city: "Niš", phone: "+381 18 555 0003", address: "Obrenovićeva 12", coverage: "Niš + 30km", status: "aktiv", rating: 3.6, ratingCount: 7 },
 ];
 
+interface Driver {
+  id: string;
+  firstName?: string;
+  lastName?: string;
+  memberID?: string;
+  phone?: string;
+  city?: string;
+  isAvailable: boolean;
+  rating?: number;
+  ratingCount?: number;
+  pendingCallId?: string;
+  lastSeenAt?: string;
+}
+
+const DEMO_DRIVERS: Driver[] = [
+  { id: "d1", firstName: "Dragan", lastName: "Milošević", memberID: "AMK-DRV-0001", phone: "+381 63 100 200", city: "Beograd", isAvailable: true,  rating: 4.9, ratingCount: 31 },
+  { id: "d2", firstName: "Zoran",  lastName: "Đurić",     memberID: "AMK-DRV-0002", phone: "+381 64 300 400", city: "Novi Sad", isAvailable: false, rating: 4.1, ratingCount: 14 },
+  { id: "d3", firstName: "Bojan",  lastName: "Aleksić",   memberID: "AMK-DRV-0003", phone: "+381 65 500 600", city: "Niš",      isAvailable: true,  rating: 3.7, ratingCount: 8  },
+];
+
 const SIDEBAR_ITEMS = [
   { key: "sos", icon: "🆘", label: "SOS Notrufe" },
   { key: "users", icon: "👥", label: "Mitglieder" },
   { key: "pending", icon: "⏳", label: "Ausstehend" },
   { key: "grawe", icon: "🛡️", label: "GRAWE Kunden" },
   { key: "agents", icon: "👔", label: "Vertriebsnetz" },
+  { key: "drivers", icon: "🚐", label: "Fahrer" },
   { key: "partners", icon: "🔧", label: "Dienstleister" },
   { key: "partnerCards", icon: "🎁", label: "Partnervorteile" },
   { key: "stats", icon: "📊", label: "Statistiken" },
@@ -171,6 +192,7 @@ export default function Admin() {
   const [pass, setPass] = useState("");
   const [members, setMembers] = useState<Member[]>([]);
   const [agents, setAgents] = useState<Agent[]>([]);
+  const [drivers, setDrivers] = useState<Driver[]>([]);
   const [partners, setPartners] = useState<ServicePartner[]>([]);
   const [sosCalls, setSosCalls] = useState<SosCall[]>([]);
   const [tab, setTab] = useState("sos");
@@ -200,6 +222,7 @@ export default function Admin() {
         if (isRealAdmin) {
           loadUsers();
           loadAgents();
+          loadDrivers();
           loadPartners();
           loadSos();
         }
@@ -324,6 +347,31 @@ export default function Admin() {
     });
   };
 
+  const loadDrivers = () => {
+    const q = query(collection(db, "users"), where("role", "==", "driver"));
+    onSnapshot(q, (snap) => {
+      const list: Driver[] = [];
+      snap.forEach((d) => {
+        const u = d.data();
+        list.push({
+          id: d.id,
+          firstName: u.firstName || "",
+          lastName:  u.lastName || "",
+          memberID:  u.memberID || "",
+          phone:     u.phone || "",
+          city:      u.city || "",
+          isAvailable:  !!u.isAvailable,
+          rating:       typeof u.rating === "number" ? u.rating : undefined,
+          ratingCount:  typeof u.ratingCount === "number" ? u.ratingCount : 0,
+          pendingCallId: u.pendingCallId || "",
+          lastSeenAt:   u.lastSeenAt?.toDate?.()?.toLocaleString("de-DE") || "",
+        });
+      });
+      list.sort((a, b) => `${a.firstName}${a.lastName}`.localeCompare(`${b.firstName}${b.lastName}`));
+      setDrivers(list);
+    });
+  };
+
   const ratePartner = async (partnerId: string, stars: number) => {
     if (isDemo) {
       setPartners(prev => prev.map(p => p.id === partnerId
@@ -339,6 +387,27 @@ export default function Admin() {
       ratingCount: (current?.ratingCount || 0) + 1,
       ratedAt: serverTimestamp(),
     });
+  };
+
+  const rateDriver = async (driverId: string, stars: number) => {
+    if (isDemo) {
+      setDrivers(prev => prev.map(d => d.id === driverId
+        ? { ...d, rating: stars, ratingCount: (d.ratingCount || 0) + 1 }
+        : d
+      ));
+      return;
+    }
+    const current = drivers.find(d => d.id === driverId);
+    await updateDoc(doc(db, "users", driverId), {
+      rating:      stars,
+      ratingCount: (current?.ratingCount || 0) + 1,
+      ratedAt:     serverTimestamp(),
+    });
+    // Lokalen State sofort aktualisieren
+    setDrivers(prev => prev.map(d => d.id === driverId
+      ? { ...d, rating: stars, ratingCount: (current?.ratingCount || 0) + 1 }
+      : d
+    ));
   };
 
   const handleLogin = async () => {
@@ -365,6 +434,7 @@ export default function Admin() {
     setIsDemo(true);
     setMembers(DEMO_MEMBERS);
     setAgents(DEMO_AGENTS);
+    setDrivers(DEMO_DRIVERS);
     setPartners(DEMO_PARTNERS);
     setSosCalls([
       { id: "s1", name: "Marko Petrović", phone: "+381 64 123 4567", plate: "BG 123-AB", status: "primljeno", lat: 44.8176, lng: 20.4633, memberID: "AMK-2024-0001", package: "Premium", panneLabel: "Reifenpanne" },
@@ -890,6 +960,83 @@ export default function Admin() {
                   </tbody>
                 </table>
               )}
+            </div>
+          </div>
+        )}
+
+        {/* ── FAHRER-BEWERTUNGEN ── */}
+        {tab === "drivers" && (
+          <div style={{ background: "white", borderRadius: "12px", padding: "24px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
+            <div style={{ marginBottom: "20px" }}>
+              <h2 style={{ color: "#092e54", fontSize: "1rem", fontWeight: "700", marginBottom: "4px" }}>🚐 Fahrer-Bewertungen</h2>
+              <p style={{ color: "#888", fontSize: "0.82rem" }}>
+                Bewertungen beeinflussen direkt die Dispatch-Priorität — Top-Fahrer werden bevorzugt zugeteilt. ({drivers.length} Fahrer)
+              </p>
+            </div>
+
+            {/* Legende */}
+            <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", marginBottom: "20px", padding: "12px 16px", background: "#f8f9fa", borderRadius: "8px", fontSize: "0.78rem", color: "#555" }}>
+              <span>⭐⭐⭐⭐⭐ = <strong>+2 Min. Bonus</strong> (bevorzugt)</span>
+              <span>⭐⭐⭐⭐ = <strong>+1 Min. Bonus</strong></span>
+              <span>⭐⭐⭐ = <strong>Neutral</strong></span>
+              <span>⭐⭐ = <strong>−1 Min. Malus</strong></span>
+              <span>⭐ = <strong>−2 Min. Malus</strong> (benachteiligt)</span>
+            </div>
+
+            {drivers.length === 0 && (
+              <p style={{ color: "#aaa", textAlign: "center", padding: "40px" }}>Keine Fahrer gefunden. Legen Sie Fahrer mit role="driver" in Firebase an.</p>
+            )}
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+              {drivers.map(d => {
+                const fullName = [d.firstName, d.lastName].filter(Boolean).join(" ") || d.memberID || d.id;
+                const rating = d.rating ?? 3;
+                const dispatchLabel =
+                  rating >= 4.5 ? { text: "🏆 Top-Fahrer — Bevorzugter Dispatch", color: "#c5a059" } :
+                  rating >= 3.5 ? { text: "✅ Gute Bewertung",                    color: "#2a7a4f" } :
+                                  { text: "⚠ Niedrige Bewertung",                 color: "#c0392b" };
+                return (
+                  <div key={d.id} style={{
+                    display: "flex", alignItems: "center", gap: "16px", flexWrap: "wrap",
+                    padding: "16px 20px", borderRadius: "10px", border: "1px solid #e8e8e8",
+                    background: d.isAvailable ? "#f0fff4" : "#fafafa",
+                    transition: "box-shadow 0.2s",
+                  }}>
+                    {/* Status-Indikator */}
+                    <div style={{ width: "10px", height: "10px", borderRadius: "50%", background: d.isAvailable ? "#27ae60" : "#bbb", flexShrink: 0 }} title={d.isAvailable ? "Online" : "Offline"} />
+
+                    {/* Info */}
+                    <div style={{ flex: 1, minWidth: "160px" }}>
+                      <div style={{ fontWeight: "700", color: "#092e54", fontSize: "0.92rem" }}>{fullName}</div>
+                      <div style={{ color: "#888", fontSize: "0.78rem", marginTop: "2px" }}>
+                        {d.memberID && <span style={{ marginRight: "8px" }}>🪪 {d.memberID}</span>}
+                        {d.city && <span style={{ marginRight: "8px" }}>📍 {d.city}</span>}
+                        {d.phone && <span>📞 {d.phone}</span>}
+                      </div>
+                      {d.pendingCallId && (
+                        <div style={{ marginTop: "4px", fontSize: "0.75rem", color: "#e67e22", fontWeight: "600" }}>
+                          🚨 Aktiver Einsatz: {d.pendingCallId}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Sterne + Label */}
+                    <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "4px" }}>
+                      <StarRating rating={rating} count={d.ratingCount} onRate={(stars) => rateDriver(d.id, stars)} />
+                      <span style={{ fontSize: "0.72rem", fontWeight: "600", color: dispatchLabel.color }}>{dispatchLabel.text}</span>
+                    </div>
+
+                    {/* Status-Badge */}
+                    <div style={{
+                      padding: "4px 10px", borderRadius: "20px", fontSize: "0.74rem", fontWeight: "600",
+                      background: d.isAvailable ? "#d4edda" : "#e9ecef",
+                      color: d.isAvailable ? "#155724" : "#6c757d",
+                    }}>
+                      {d.isAvailable ? "🟢 Online" : "⚫ Offline"}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
