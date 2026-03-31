@@ -70,7 +70,6 @@ export default function PomocNaPutu() {
   const [incomingCall, setIncomingCall]   = useState<{ callId: string; data: SosData } | null>(null);
   const [countdown, setCountdown]         = useState(0);
   const [accepting, setAccepting]         = useState(false);
-  const [declining, setDeclining]         = useState(false);
   const watchRef = useRef<number | null>(null);
 
   // ── Active Job State ─────────────────────────────────────────────────────
@@ -189,17 +188,6 @@ export default function PomocNaPutu() {
     navigate(`/pomocnaputu?id=${incomingCall.callId}&driver=${driverId}`);
   };
 
-  const declineJob = async () => {
-    if (!incomingCall) return;
-    setDeclining(true);
-    await updateDoc(doc(db, "users", driverId), {
-      pendingCallId: null,
-      pendingCallSince: null,
-    });
-    await reassignSos(incomingCall.callId);
-    setDeclining(false);
-    setIncomingCall(null);
-  };
 
   // ════════════════════════════════════════════════════════════════════════
   // LOGIN
@@ -454,22 +442,18 @@ export default function PomocNaPutu() {
               )}
             </div>
 
-            {/* Annehmen / Ablehnen */}
-            <div style={{ background: "white", padding: "14px 20px 20px", display: "flex", gap: 12 }}>
+            {/* Annehmen */}
+            <div style={{ background: "white", padding: "14px 20px 20px" }}>
               <button
                 onClick={acceptJob}
                 disabled={accepting}
-                style={{ flex: 1, padding: "16px", background: "#27ae60", color: "white", border: "none", borderRadius: 10, fontWeight: 800, fontSize: "1rem", letterSpacing: "1px", cursor: accepting ? "not-allowed" : "pointer", boxShadow: "0 4px 15px rgba(39,174,96,0.35)" }}
+                style={{ width: "100%", padding: "18px", background: accepting ? "#aaa" : "#27ae60", color: "white", border: "none", borderRadius: 12, fontWeight: 800, fontSize: "1.1rem", letterSpacing: "2px", cursor: accepting ? "not-allowed" : "pointer", boxShadow: "0 4px 20px rgba(39,174,96,0.4)", transition: "all 0.2s" }}
               >
-                {accepting ? "..." : "✅ ANNEHMEN"}
+                {accepting ? "WIRD BESTÄTIGT …" : "✅ AUFTRAG ANNEHMEN"}
               </button>
-              <button
-                onClick={declineJob}
-                disabled={declining}
-                style={{ flex: 1, padding: "16px", background: "white", color: "#e63946", border: "2px solid #e63946", borderRadius: 10, fontWeight: 700, fontSize: "0.95rem", cursor: declining ? "not-allowed" : "pointer" }}
-              >
-                {declining ? "..." : "✖ ABLEHNEN"}
-              </button>
+              <p style={{ textAlign: "center", color: "#aaa", fontSize: "0.75rem", marginTop: 10, marginBottom: 0 }}>
+                Wird der Countdown nicht bestätigt, geht der Ruf automatisch an den nächsten Fahrer weiter.
+              </p>
             </div>
           </div>
         )}
