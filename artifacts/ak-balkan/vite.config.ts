@@ -38,7 +38,7 @@ export default defineConfig({
       includeAssets: ["favicon.svg", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png"],
       manifest: {
         name: "Auto Moto Klub Balkan",
-        short_name: "AK Balkan",
+        short_name: "AMK Balkan",
         description: "Pannenhilfe & Mitgliedschaft — Auto Moto Klub Balkan",
         theme_color: "#092e54",
         background_color: "#092e54",

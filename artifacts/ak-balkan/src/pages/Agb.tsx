@@ -291,7 +291,7 @@ export default function Agb() {
 
       <div style={{ background: "rgba(10,26,42,0.85)", borderRadius: 12, border: "1px solid rgba(197,160,89,0.3)", padding: "40px 48px" }}>
         <div style={{ textAlign: "center", marginBottom: 36 }}>
-          <img src="/logo.png" alt="AK Balkan" style={{ width: 70, marginBottom: 12, opacity: 0.9 }} />
+          <img src="/logo.png" alt="AMK Balkan" style={{ width: 70, marginBottom: 12, opacity: 0.9 }} />
           <h1 style={{ fontFamily: "'Cinzel Decorative', serif", color: "var(--gold)", fontSize: "1.3rem", letterSpacing: 3, margin: "0 0 8px" }}>
             AUTO MOTO KLUB BALKAN
           </h1>

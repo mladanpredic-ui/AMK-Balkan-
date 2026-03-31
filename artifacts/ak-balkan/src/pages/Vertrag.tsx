@@ -53,7 +53,7 @@ export default function Vertrag() {
       <div className="paper">
         <div className="contract-header">
           <h2 style={{ color: "#092e54", margin: 0 }}>UGOVOR O ČLANSTVU</h2>
-          <img src="/logo.png" alt="AK Balkan" style={{ height: "50px" }} />
+          <img src="/logo.png" alt="AMK Balkan" style={{ height: "50px" }} />
         </div>
 
         <div style={{ background: "#f9f9f9", padding: "20px", borderRadius: "8px", border: "1px solid #eee", marginBottom: "20px" }}>
@@ -100,7 +100,7 @@ export default function Vertrag() {
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "10px" }}>
             <div style={{ border: "1px solid #000", padding: "5px", flex: 2, marginRight: "5px", minHeight: "40px" }}>
               <span style={{ fontSize: "9px", display: "block", fontWeight: "bold", textTransform: "uppercase" }}>Svrha plaćanja</span>
-              Clanarina AK Balkan ID: {id}
+              Clanarina AMK Balkan ID: {id}
             </div>
             <div style={{ border: "1px solid #000", padding: "5px", flex: 1, minHeight: "40px" }}>
               <span style={{ fontSize: "9px", display: "block", fontWeight: "bold", textTransform: "uppercase" }}>Račun primaoca</span>
