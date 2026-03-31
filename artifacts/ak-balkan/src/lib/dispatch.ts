@@ -52,10 +52,22 @@ async function routeByRoad(
   return { durationSec: km / 70 * 3600, distanceKm: Math.round(km) };
 }
 
+// ── Fahrer-Dokument-Typ ──────────────────────────────────────────────────────
+interface DriverDoc {
+  docId: string;
+  firstName?: string;
+  lastName?: string;
+  memberID?: string;
+  driverLat: number;
+  driverLng: number;
+  rating?: number;
+  [key: string]: unknown;
+}
+
 // ── Nächsten Fahrer dispatchen ───────────────────────────────────────────────
 // 1. Haversine-Vorfilter (≤ 150 km)
 // 2. Top-10 nach Luftlinie → echte Fahrzeit per OSRM
-// 3. Sortierung nach Fahrzeit → schnellster gewinnt
+// 3. Sortierung nach Fahrzeit + Rating-Bonus → bester gewinnt
 export async function dispatchSos(
   callId: string,
   sosLat: number,
@@ -72,16 +84,13 @@ export async function dispatchSos(
 
   // Haversine-Vorfilter: nur Fahrer ≤ 150 km und nicht bereits versucht
   const candidates = snap.docs
-    .map(d => ({ docId: d.id, ...(d.data() as Record<string, unknown>) }))
+    .map(d => ({ docId: d.id, ...(d.data() as Omit<DriverDoc, "docId">) } as DriverDoc))
     .filter(d => !triedDriverIds.includes(d.docId))
     .filter(d => typeof d.driverLat === "number" && typeof d.driverLng === "number")
-    .map(d => ({
-      ...d,
-      airKm: haversineKm(sosLat, sosLng, d.driverLat as number, d.driverLng as number),
-    }))
+    .map(d => ({ ...d, airKm: haversineKm(sosLat, sosLng, d.driverLat, d.driverLng) }))
     .filter(d => d.airKm <= 150)
     .sort((a, b) => a.airKm - b.airKm)
-    .slice(0, 10); // Nur die 10 nächsten per Luftlinie in OSRM abfragen
+    .slice(0, 10);
 
   if (candidates.length === 0) {
     await updateDoc(doc(db, "sos_calls", callId), {
@@ -102,10 +111,20 @@ export async function dispatchSos(
     }),
   );
 
-  // Nach tatsächlicher Fahrzeit sortieren
-  routed.sort((a, b) => a.durationSec - b.durationSec);
+  // ── Rating-Bonus: ±1 Minute pro Stern über/unter 3 ──────────────────────
+  // Effektive ETA = echte ETA − (Bewertung − 3) × 60 Sekunden
+  // 5★ → 2 Min Bonus | 4★ → 1 Min | 3★ → neutral | 2★ → 1 Min Malus | 1★ → 2 Min Malus
+  const withScore = routed.map(d => {
+    const rating        = typeof d.rating === "number" ? d.rating as number : 3.0;
+    const ratingBonus   = (rating - 3) * 60; // in Sekunden
+    const effectiveEta  = d.durationSec - ratingBonus;
+    return { ...d, rating, effectiveEta };
+  });
 
-  const nearest = routed[0]!;
+  // Nach effektiver ETA sortieren (Fahrzeit + Bewertungsbonus)
+  withScore.sort((a, b) => a.effectiveEta - b.effectiveEta);
+
+  const nearest = withScore[0]!;
   const driverName = nearest.firstName
     ? `${nearest.firstName} ${nearest.lastName ?? ""}`.trim()
     : (nearest.memberID as string) ?? nearest.docId;
@@ -117,9 +136,10 @@ export async function dispatchSos(
     assignedDriverName: driverName,
     dispatchedAt:      serverTimestamp(),
     triedDriverIds,
-    driverDistanceKm:  nearest.distanceKm,   // Fahrstrecke (km)
-    driverAirKm:       Math.round(nearest.airKm), // Luftlinie zur Info
-    driverEtaMin:      etaMin,               // Geschätzte Ankunftszeit
+    driverDistanceKm:  nearest.distanceKm,
+    driverAirKm:       Math.round(nearest.airKm),
+    driverEtaMin:      etaMin,
+    driverRating:      nearest.rating,       // Bewertung des zugewiesenen Fahrers
     timeoutMinutes,
   });
 

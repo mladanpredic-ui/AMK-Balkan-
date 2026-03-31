@@ -67,6 +67,8 @@ interface ServicePartner {
   address: string;
   coverage: string;
   status: string;
+  rating?: number;       // Ø-Bewertung 0–5
+  ratingCount?: number;  // Anzahl abgegebener Bewertungen
   createdAt?: string;
 }
 
@@ -82,9 +84,9 @@ const DEMO_AGENTS: Agent[] = [
 ];
 
 const DEMO_PARTNERS: ServicePartner[] = [
-  { id: "p1", name: "Auto-Hilfe Beograd", type: "Abschleppdienst", city: "Beograd", phone: "+381 11 555 0001", address: "Bulevar Oslobođenja 100", coverage: "Beograd + 50km", status: "aktiv" },
-  { id: "p2", name: "Werkstatt Petrović", type: "Werkstatt", city: "Novi Sad", phone: "+381 21 555 0002", address: "Cara Dušana 45", coverage: "Vojvodina", status: "aktiv" },
-  { id: "p3", name: "Pannenhilfe Niš", type: "Pannenhilfe", city: "Niš", phone: "+381 18 555 0003", address: "Obrenovićeva 12", coverage: "Niš + 30km", status: "aktiv" },
+  { id: "p1", name: "Auto-Hilfe Beograd", type: "Abschleppdienst", city: "Beograd", phone: "+381 11 555 0001", address: "Bulevar Oslobođenja 100", coverage: "Beograd + 50km", status: "aktiv", rating: 4.8, ratingCount: 23 },
+  { id: "p2", name: "Werkstatt Petrović", type: "Werkstatt", city: "Novi Sad", phone: "+381 21 555 0002", address: "Cara Dušana 45", coverage: "Vojvodina", status: "aktiv", rating: 4.2, ratingCount: 11 },
+  { id: "p3", name: "Pannenhilfe Niš", type: "Pannenhilfe", city: "Niš", phone: "+381 18 555 0003", address: "Obrenovićeva 12", coverage: "Niš + 30km", status: "aktiv", rating: 3.6, ratingCount: 7 },
 ];
 
 const SIDEBAR_ITEMS = [
@@ -105,6 +107,63 @@ const PKG_COLOR: Record<string, string> = {
 };
 
 const PARTNER_TYPES = ["Abschleppdienst", "Werkstatt", "Pannenhilfe", "Reifenservice", "Karosserie", "Sonstiges"];
+
+// ── 5-Sterne-Bewertungs-Widget ────────────────────────────────────────────────
+function StarRating({
+  rating, count, onRate, readonly = false,
+}: {
+  rating?: number; count?: number; onRate?: (stars: number) => void; readonly?: boolean;
+}) {
+  const [hovered, setHovered] = useState<number | null>(null);
+  const display = hovered ?? rating ?? 0;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
+        {[1, 2, 3, 4, 5].map((star) => {
+          const filled  = display >= star;
+          const half    = !filled && display >= star - 0.5;
+          return (
+            <span
+              key={star}
+              onMouseEnter={() => !readonly && setHovered(star)}
+              onMouseLeave={() => !readonly && setHovered(null)}
+              onClick={() => !readonly && onRate?.(star)}
+              style={{
+                fontSize: "1.2rem",
+                cursor: readonly ? "default" : "pointer",
+                color: filled || half ? "#f5a623" : "#ddd",
+                textShadow: filled ? "0 0 6px rgba(245,166,35,0.5)" : "none",
+                transition: "color 0.15s, transform 0.1s",
+                transform: !readonly && hovered === star ? "scale(1.25)" : "scale(1)",
+                display: "inline-block",
+                lineHeight: 1,
+              }}
+              title={readonly ? undefined : `${star} Sterne`}
+            >
+              {filled ? "★" : half ? "½" : "☆"}
+            </span>
+          );
+        })}
+        {rating != null && (
+          <span style={{ marginLeft: 6, fontSize: "0.82rem", fontWeight: 700, color: "#f5a623" }}>
+            {rating.toFixed(1)}
+          </span>
+        )}
+      </div>
+      {!readonly && count != null && count > 0 && (
+        <div style={{ fontSize: "0.7rem", color: "#aaa" }}>
+          {count} {count === 1 ? "Bewertung" : "Bewertungen"}
+        </div>
+      )}
+      {readonly && count != null && (
+        <div style={{ fontSize: "0.7rem", color: "#aaa" }}>
+          {count > 0 ? `${count} Bew.` : "Noch nicht bewertet"}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Admin() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -257,9 +316,28 @@ export default function Admin() {
           id: d.id, name: p.name || "", type: p.type || "", city: p.city || "",
           phone: p.phone || "", address: p.address || "", coverage: p.coverage || "",
           status: p.status || "aktiv",
+          rating: typeof p.rating === "number" ? p.rating : undefined,
+          ratingCount: typeof p.ratingCount === "number" ? p.ratingCount : 0,
         });
       });
       setPartners(list);
+    });
+  };
+
+  const ratePartner = async (partnerId: string, stars: number) => {
+    if (isDemo) {
+      setPartners(prev => prev.map(p => p.id === partnerId
+        ? { ...p, rating: stars, ratingCount: (p.ratingCount || 0) + 1 }
+        : p
+      ));
+      return;
+    }
+    // Admin setzt die offizielle Bewertung (kein Ø-Kalkulation, direkte Setzung)
+    const current = partners.find(p => p.id === partnerId);
+    await updateDoc(doc(db, "service_partners", partnerId), {
+      rating: stars,
+      ratingCount: (current?.ratingCount || 0) + 1,
+      ratedAt: serverTimestamp(),
     });
   };
 
@@ -904,7 +982,34 @@ export default function Admin() {
                       <div style={{ marginBottom: "6px" }}>
                         <span style={{ background: color + "18", color: color, padding: "3px 8px", borderRadius: "4px", fontSize: "10px", fontWeight: "700", textTransform: "uppercase" }}>{p.type}</span>
                       </div>
-                      <h3 style={{ color: "#092e54", fontSize: "0.95rem", fontWeight: "700", margin: "8px 0 6px" }}>{p.name}</h3>
+                      <h3 style={{ color: "#092e54", fontSize: "0.95rem", fontWeight: "700", margin: "8px 0 4px" }}>{p.name}</h3>
+
+                      {/* ── 5-Sterne-Bewertung ── */}
+                      <div style={{ marginBottom: "10px", padding: "10px 0 8px", borderBottom: "1px solid #f5f5f5" }}>
+                        <div style={{ fontSize: "0.7rem", color: "#aaa", fontWeight: 600, letterSpacing: "0.5px", marginBottom: 5, textTransform: "uppercase" }}>
+                          Dispatch-Priorität
+                        </div>
+                        <StarRating
+                          rating={p.rating}
+                          count={p.ratingCount}
+                          onRate={(stars) => ratePartner(p.id, stars)}
+                        />
+                        {p.rating == null && (
+                          <div style={{ fontSize: "0.7rem", color: "#bbb", marginTop: 4, fontStyle: "italic" }}>
+                            Klicke einen Stern um zu bewerten
+                          </div>
+                        )}
+                        {p.rating != null && (
+                          <div style={{ fontSize: "0.7rem", color: "#888", marginTop: 4 }}>
+                            {p.rating >= 4.5
+                              ? "🏆 Top-Partner — Bevorzugter Dispatch"
+                              : p.rating >= 3.5
+                                ? "✅ Gute Bewertung"
+                                : "⚠ Niedrige Bewertung — geringere Dispatch-Priorität"}
+                          </div>
+                        )}
+                      </div>
+
                       <div style={{ fontSize: "0.82rem", color: "#555", lineHeight: 1.7 }}>
                         {p.city && <div>📍 {p.city}{p.address ? ` — ${p.address}` : ""}</div>}
                         {p.phone && <div>📞 {p.phone}</div>}

@@ -129,9 +129,16 @@ export async function dispatchSos(
     }),
   );
 
-  routed.sort((a, b) => a.durationSec - b.durationSec);
+  // ── Rating-Bonus: ±1 Minute pro Stern über/unter 3 ──────────────────────
+  const withScore = routed.map(d => {
+    const rating      = typeof d.rating === "number" ? d.rating as number : 3.0;
+    const effectiveEta = d.durationSec - (rating - 3) * 60;
+    return { ...d, rating, effectiveEta };
+  });
 
-  const nearest = routed[0]!;
+  withScore.sort((a, b) => a.effectiveEta - b.effectiveEta);
+
+  const nearest = withScore[0]!;
   const driverName = nearest.firstName
     ? `${nearest.firstName} ${nearest.lastName ?? ""}`.trim()
     : (nearest.memberID as string) ?? nearest.docId;
@@ -146,6 +153,7 @@ export async function dispatchSos(
     driverDistanceKm:   nearest.distanceKm,
     driverAirKm:        Math.round(nearest.airKm),
     driverEtaMin:       etaMin,
+    driverRating:       nearest.rating,
     timeoutMinutes,
   });
 
