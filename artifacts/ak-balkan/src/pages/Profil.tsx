@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { doc, getDoc, addDoc, collection, serverTimestamp, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { QRCodeSVG } from "qrcode.react";
+import { dispatchSos } from "@/lib/dispatch";
 
 interface UserData {
   firstName: string;
@@ -127,6 +128,8 @@ export default function Profil() {
             timestamp: serverTimestamp(),
           });
           setCurrentSosId(docRef.id);
+          // Automatische Fahrer-Zuweisung
+          dispatchSos(docRef.id, lat, lng).catch(console.error);
           setSending(false);
           setSosSent(true);
           setShowPanneMenu(false);
