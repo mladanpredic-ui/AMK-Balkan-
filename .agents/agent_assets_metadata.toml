@@ -6,3 +6,9 @@ id = "sqCR9IjJpe1EzGMD5oYvf"
 uri = "file://ak-balkan-backup.tar.gz"
 type = "unspecified"
 title = "AK Balkan – Quellcode Backup (aktueller Stand)"
+
+[[outputs]]
+id = "zB4tv4iftzDLf34P2ZBBy"
+uri = "file://amkb-backup-20260401.tar.gz"
+type = "unspecified"
+title = "AMK Balkan — Quellcode Backup (01.04.2026)"
