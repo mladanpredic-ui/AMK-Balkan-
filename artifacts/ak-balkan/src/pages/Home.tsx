@@ -53,80 +53,70 @@ export interface PartnerCard {
   accent: string;
 }
 
-export const DEFAULT_PARTNERS: PartnerCard[] = [
-  {
-    name: "GRAWE SRBIJA",
-    category: "Versicherung / Osiguranje",
-    discount: "15%",
-    icon: "🛡️",
-    desc: "Sonderkonditionen auf alle GRAWE Versicherungen — Kasko, Reise- und Lebensversicherung.",
-    color: "#0d2137",
-    accent: "#c5a059",
-  },
-  {
-    name: "PLANETA GUMA",
-    category: "Reifenservice / Gume",
-    discount: "10%",
-    icon: "🔄",
-    desc: "Exklusiver Rabatt auf Reifen, Felgen, Montage und Auswuchten.",
-    color: "#1a2a1a",
-    accent: "#27ae60",
-  },
-  {
-    name: "AE MITROVIC",
-    category: "Chiptuning",
-    discount: "10%",
-    icon: "⚡",
-    desc: "Spezialrabatt auf Chiptuning, Motoroptimierung und Leistungssteigerung.",
-    color: "#2a1500",
-    accent: "#e67e22",
-  },
-  {
-    name: "VILJUSKARI ADAMOVIC",
-    category: "Stapler-Verleih / Renta viljuškara",
-    discount: "10%",
-    icon: "🏗️",
-    desc: "Vergünstigter Verleih von Gabelstaplern und Hubfahrzeugen für Mitglieder.",
-    color: "#1a1a2a",
-    accent: "#8e44ad",
-  },
-  {
-    name: "CARVERTICAL",
-    category: "Fahrzeughistorie / Istorija vozila",
-    discount: "10%",
-    icon: "🔍",
-    desc: "Rabatt auf detaillierte Fahrzeughistorie-Berichte — Unfälle, km-Stand, Vorbesitzer.",
-    color: "#0d1f2d",
-    accent: "#3498db",
-  },
-  {
-    name: "",
-    category: "",
-    discount: "",
-    icon: "➕",
-    desc: "",
-    color: "#1a1a1a",
-    accent: "#888",
-  },
-];
+const DEFAULT_PARTNERS_BY_LANG: Record<string, PartnerCard[]> = {
+  de: [
+    { name: "GRAWE SRBIJA", category: "Versicherung", discount: "15%", icon: "🛡️", desc: "Sonderkonditionen auf alle GRAWE Versicherungen — Kasko, Reise- und Lebensversicherung.", color: "#0d2137", accent: "#c5a059" },
+    { name: "PLANETA GUMA", category: "Reifenservice", discount: "10%", icon: "🔄", desc: "Exklusiver Rabatt auf Reifen, Felgen, Montage und Auswuchten.", color: "#1a2a1a", accent: "#27ae60" },
+    { name: "AE MITROVIC", category: "Chiptuning", discount: "10%", icon: "⚡", desc: "Spezialrabatt auf Chiptuning, Motoroptimierung und Leistungssteigerung.", color: "#2a1500", accent: "#e67e22" },
+    { name: "VILJUSKARI ADAMOVIC", category: "Stapler-Verleih", discount: "10%", icon: "🏗️", desc: "Vergünstigter Verleih von Gabelstaplern und Hubfahrzeugen für Mitglieder.", color: "#1a1a2a", accent: "#8e44ad" },
+    { name: "CARVERTICAL", category: "Fahrzeughistorie", discount: "10%", icon: "🔍", desc: "Rabatt auf detaillierte Fahrzeughistorie-Berichte — Unfälle, km-Stand, Vorbesitzer.", color: "#0d1f2d", accent: "#3498db" },
+    { name: "", category: "", discount: "", icon: "➕", desc: "", color: "#1a1a1a", accent: "#888" },
+  ],
+  en: [
+    { name: "GRAWE SRBIJA", category: "Insurance", discount: "15%", icon: "🛡️", desc: "Special conditions on all GRAWE insurance — comprehensive, travel and life insurance.", color: "#0d2137", accent: "#c5a059" },
+    { name: "PLANETA GUMA", category: "Tire Service", discount: "10%", icon: "🔄", desc: "Exclusive discount on tires, rims, fitting and balancing.", color: "#1a2a1a", accent: "#27ae60" },
+    { name: "AE MITROVIC", category: "Chip Tuning", discount: "10%", icon: "⚡", desc: "Special discount on chip tuning, engine optimization and performance upgrades.", color: "#2a1500", accent: "#e67e22" },
+    { name: "VILJUSKARI ADAMOVIC", category: "Forklift Rental", discount: "10%", icon: "🏗️", desc: "Discounted rental of forklifts and lifting vehicles for members.", color: "#1a1a2a", accent: "#8e44ad" },
+    { name: "CARVERTICAL", category: "Vehicle History", discount: "10%", icon: "🔍", desc: "Discount on detailed vehicle history reports — accidents, mileage, previous owners.", color: "#0d1f2d", accent: "#3498db" },
+    { name: "", category: "", discount: "", icon: "➕", desc: "", color: "#1a1a1a", accent: "#888" },
+  ],
+  sr: [
+    { name: "GRAWE SRBIJA", category: "Osiguranje", discount: "15%", icon: "🛡️", desc: "Posebni uslovi na sva GRAWE osiguranja — kasko, putno i životno osiguranje.", color: "#0d2137", accent: "#c5a059" },
+    { name: "PLANETA GUMA", category: "Servis guma", discount: "10%", icon: "🔄", desc: "Ekskluzivni popust na gume, felne, montažu i balansiranje.", color: "#1a2a1a", accent: "#27ae60" },
+    { name: "AE MITROVIC", category: "Čipovanje", discount: "10%", icon: "⚡", desc: "Poseban popust na čipovanje, optimizaciju motora i povećanje performansi.", color: "#2a1500", accent: "#e67e22" },
+    { name: "VILJUSKARI ADAMOVIC", category: "Renta viljuškara", discount: "10%", icon: "🏗️", desc: "Povlašćen zakup viljuškara i podiznih vozila za članove.", color: "#1a1a2a", accent: "#8e44ad" },
+    { name: "CARVERTICAL", category: "Istorija vozila", discount: "10%", icon: "🔍", desc: "Popust na detaljne izveštaje o istoriji vozila — nezgode, kilometraža, prethodni vlasnici.", color: "#0d1f2d", accent: "#3498db" },
+    { name: "", category: "", discount: "", icon: "➕", desc: "", color: "#1a1a1a", accent: "#888" },
+  ],
+  fr: [
+    { name: "GRAWE SRBIJA", category: "Assurance", discount: "15%", icon: "🛡️", desc: "Conditions spéciales sur toutes les assurances GRAWE — auto, voyage et vie.", color: "#0d2137", accent: "#c5a059" },
+    { name: "PLANETA GUMA", category: "Service pneus", discount: "10%", icon: "🔄", desc: "Remise exclusive sur pneus, jantes, montage et équilibrage.", color: "#1a2a1a", accent: "#27ae60" },
+    { name: "AE MITROVIC", category: "Reprogrammation", discount: "10%", icon: "⚡", desc: "Remise spéciale sur la reprogrammation moteur et l'optimisation des performances.", color: "#2a1500", accent: "#e67e22" },
+    { name: "VILJUSKARI ADAMOVIC", category: "Location de chariots", discount: "10%", icon: "🏗️", desc: "Location à tarif réduit de chariots élévateurs pour les membres.", color: "#1a1a2a", accent: "#8e44ad" },
+    { name: "CARVERTICAL", category: "Historique véhicule", discount: "10%", icon: "🔍", desc: "Réduction sur les rapports détaillés d'historique véhicule — accidents, kilométrage, propriétaires.", color: "#0d1f2d", accent: "#3498db" },
+    { name: "", category: "", discount: "", icon: "➕", desc: "", color: "#1a1a1a", accent: "#888" },
+  ],
+  ru: [
+    { name: "GRAWE SRBIJA", category: "Страхование", discount: "15%", icon: "🛡️", desc: "Специальные условия на все страховки GRAWE — каско, путешествия и жизнь.", color: "#0d2137", accent: "#c5a059" },
+    { name: "PLANETA GUMA", category: "Шиномонтаж", discount: "10%", icon: "🔄", desc: "Эксклюзивная скидка на шины, диски, монтаж и балансировку.", color: "#1a2a1a", accent: "#27ae60" },
+    { name: "AE MITROVIC", category: "Чиптюнинг", discount: "10%", icon: "⚡", desc: "Специальная скидка на чиптюнинг, оптимизацию двигателя и повышение мощности.", color: "#2a1500", accent: "#e67e22" },
+    { name: "VILJUSKARI ADAMOVIC", category: "Аренда погрузчиков", discount: "10%", icon: "🏗️", desc: "Льготная аренда погрузчиков и подъёмной техники для членов клуба.", color: "#1a1a2a", accent: "#8e44ad" },
+    { name: "CARVERTICAL", category: "История автомобиля", discount: "10%", icon: "🔍", desc: "Скидка на подробные отчёты об истории авто — аварии, пробег, предыдущие владельцы.", color: "#0d1f2d", accent: "#3498db" },
+    { name: "", category: "", discount: "", icon: "➕", desc: "", color: "#1a1a1a", accent: "#888" },
+  ],
+};
+
+export const DEFAULT_PARTNERS: PartnerCard[] = DEFAULT_PARTNERS_BY_LANG.de;
 
 export default function Home() {
   const search = useSearch();
   const urlLang = new URLSearchParams(search).get("lang") || "sr";
   const [lang, setLang] = useState(urlLang);
   const [, navigate] = useLocation();
-  const [partners, setPartners] = useState<PartnerCard[]>(DEFAULT_PARTNERS);
+  const [firebasePartners, setFirebasePartners] = useState<PartnerCard[] | null>(null);
 
   useEffect(() => {
     getDoc(doc(db, "config", "partnerCards")).then((snap) => {
       if (snap.exists()) {
         const data = snap.data();
         if (Array.isArray(data.items) && data.items.length > 0) {
-          setPartners(data.items);
+          setFirebasePartners(data.items);
         }
       }
     }).catch(() => {});
   }, []);
+
+  const partners = firebasePartners ?? (DEFAULT_PARTNERS_BY_LANG[lang] || DEFAULT_PARTNERS_BY_LANG.de);
 
   const t = txt[lang] || txt.sr;
   const features = allFeatures[lang] || allFeatures.sr;
