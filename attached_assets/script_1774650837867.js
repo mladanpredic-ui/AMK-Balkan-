@@ -2,7 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebas
 import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyCmSL8TmGrcda-Btnpn0u8mUpWLo6q_aMY",
+    apiKey: "[REDACTED]",
     authDomain: "autoklub-balkan.firebaseapp.com",
     projectId: "autoklub-balkan",
     storageBucket: "autoklub-balkan.firebasestorage.app",

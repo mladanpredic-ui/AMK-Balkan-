@@ -15,7 +15,9 @@
   },
   "pnpm": {
     "overrides": {
-      "serialize-javascript": "^7.0.3"
+      "serialize-javascript": "^7.0.3",
+      "brace-expansion": "^2.0.3",
+      "yaml": "^2.8.3"
     }
   }
 }
